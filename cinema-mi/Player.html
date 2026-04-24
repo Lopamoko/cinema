@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mika Watch — плеер</title>
+<meta name="viewport" content="width=1440, initial-scale=1">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system/tokens.css">
+<script src="design-system/icons.js?v=2" defer></script>
+<script src="design-system/mika.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #000; color: var(--c-fg-primary);
+    font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  button { font: inherit; border: 0; cursor: pointer; background: none; color: inherit; }
+
+  /* ============ STAGE ============ */
+  .player {
+    position: fixed; inset: 0;
+    background: #000;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Video area — painted scene from "Лунная станция" */
+  .scene {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(70% 60% at 58% 45%, rgba(232,148,64,0.35), transparent 60%),
+      radial-gradient(45% 50% at 22% 75%, rgba(196,107,136,0.22), transparent 60%),
+      radial-gradient(35% 50% at 80% 80%, rgba(110,123,163,0.25), transparent 60%),
+      radial-gradient(circle at 72% 22%, rgba(247,232,210,0.9) 0 38px, rgba(247,232,210,0) 40px),
+      linear-gradient(180deg, #0b0a12 0%, #1f1611 48%, #3a2a1e 100%);
+    transform: scale(1.02);
+    animation: scene-breathe 18s ease-in-out infinite;
+  }
+  @keyframes scene-breathe {
+    0%,100% { transform: scale(1.02) translate(0,0); }
+    50%     { transform: scale(1.06) translate(-6px,-4px); }
+  }
+  .scene::before {
+    /* silhouettes — plants in weightless greenhouse */
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 40% 25% at 40% 72%, #2a1d14 0%, transparent 60%),
+      radial-gradient(ellipse 30% 20% at 65% 80%, #17100B 0%, transparent 60%),
+      radial-gradient(ellipse 70% 30% at 50% 98%, #0E0906 0%, transparent 70%);
+  }
+  .scene::after {
+    /* grain + subtle vignette */
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 80% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%),
+      radial-gradient(rgba(247,232,210,0.05) 1px, transparent 1px);
+    background-size: auto, 4px 4px;
+    mix-blend-mode: overlay;
+    opacity: 0.6;
+  }
+
+  /* Floating particles (seeds / dust) */
+  .particles { position: absolute; inset: 0; pointer-events: none; }
+  .particles i {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    background: radial-gradient(circle, #F7E8D2, rgba(247,232,210,0));
+    opacity: 0.65;
+    animation: particle 16s linear infinite;
+    filter: blur(0.5px);
+  }
+  @keyframes particle {
+    0%   { transform: translate(0, 100vh) scale(0.4); opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.7; }
+    100% { transform: translate(60px, -80px) scale(1.1); opacity: 0; }
+  }
+
+  /* ============ TOP BAR ============ */
+  .top {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+    padding: 26px 32px;
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.7), transparent);
+    transition: opacity var(--dur-slow) var(--ease-out),
+                transform var(--dur-slow) var(--ease-out);
+  }
+  .top .btn-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px 10px 12px; border-radius: 999px;
+    background: rgba(14,9,6,0.6); backdrop-filter: blur(14px);
+    border: 1px solid var(--c-line-strong);
+    font-size: 13px; font-weight: 500; color: var(--c-fg-primary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .top .btn-back:hover { transform: translateX(-2px); background: rgba(14,9,6,0.8); }
+  .top .now {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .top .now .k {
+    font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-accent-300);
+  }
+  .top .now .title {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 18px; letter-spacing: -0.01em;
+  }
+  .top .top-spacer { flex: 1; }
+  .top .top-chips {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .top-chip {
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(14,9,6,0.55); backdrop-filter: blur(14px);
+    border: 1px solid var(--c-line);
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
+    color: var(--c-fg-secondary); text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .top-chip .d { width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent-400); box-shadow: 0 0 6px var(--c-accent-300); }
+
+  /* ============ BOTTOM CONTROLS ============ */
+  .bottom {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+    padding: 20px 32px 28px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+    transition: opacity var(--dur-slow) var(--ease-out),
+                transform var(--dur-slow) var(--ease-out);
+  }
+
+  /* Immersed state — hide chrome */
+  .player[data-state="immersed"] .top { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+  .player[data-state="immersed"] .bottom { opacity: 0; transform: translateY(40px); pointer-events: none; }
+  .player[data-state="immersed"] .center-mika-nest { opacity: 1; }
+
+  /* ============ FILM STRIP SCRUBBER ============ */
+  .strip {
+    position: relative;
+    height: 70px; border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(14,9,6,0.75), rgba(14,9,6,0.9));
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.3),
+                inset 0 0 0 1px rgba(247,232,210,0.08);
+    cursor: pointer;
+  }
+  /* Perforations like real film */
+  .strip::before, .strip::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 9px;
+    background-image: radial-gradient(circle at 10px 50%, rgba(247,232,210,0.06) 0 3px, transparent 4px);
+    background-size: 20px 9px; background-repeat: repeat-x;
+    pointer-events: none; z-index: 2;
+  }
+  .strip::before { top: 0; }
+  .strip::after  { bottom: 0; }
+
+  .strip-inner {
+    position: absolute; left: 0; right: 0; top: 12px; bottom: 12px;
+    display: flex; gap: 2px; padding: 0 3px;
+    overflow: hidden;
+  }
+  .strip-inner .f {
+    flex: 1;
+    background: linear-gradient(135deg, var(--f-a, #2a1d14), var(--f-b, #0E0906));
+    border-radius: 4px; position: relative; overflow: hidden;
+    min-width: 0;
+  }
+  .strip-inner .f::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(50% 60% at 40% 45%, var(--f-glow, rgba(222,122,34,0.35)), transparent 60%);
+  }
+  /* Mark chapter boundaries */
+  .strip-inner .f[data-chapter]::after {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: var(--c-accent-300);
+    box-shadow: 0 0 8px var(--c-accent-300);
+  }
+
+  /* Played overlay */
+  .strip .played {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: linear-gradient(180deg, rgba(232,148,64,0.1), rgba(200,100,20,0.22));
+    border-right: 2px solid var(--c-accent-400);
+    box-shadow: 6px 0 18px rgba(200,100,20,0.45);
+    pointer-events: none;
+    transition: width 0.1s linear;
+    z-index: 2;
+  }
+  .strip .played::after {
+    content: ''; position: absolute; right: -6px; top: 50%; transform: translateY(-50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--c-accent-300); box-shadow: 0 0 12px var(--c-accent-300);
+    border: 2px solid #0E0906;
+  }
+
+  /* Hover preview */
+  .strip .preview {
+    position: absolute; bottom: 90px;
+    transform: translateX(-50%);
+    width: 220px;
+    pointer-events: none;
+    opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+    z-index: 20;
+  }
+  .strip.hovering .preview,
+  .player[data-state="scrub"] .strip .preview { opacity: 1; }
+  .strip .preview .pv-frame {
+    aspect-ratio: 16/9; border-radius: 14px;
+    background: linear-gradient(135deg, #C46B88, #2a1d14);
+    position: relative; overflow: hidden;
+    box-shadow: 0 16px 32px rgba(0,0,0,0.6),
+                0 0 0 1px rgba(247,232,210,0.15);
+    border: 3px solid rgba(14,9,6,0.85);
+  }
+  .strip .preview .pv-frame::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 55% at 50% 45%, rgba(232,148,64,0.5), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 50% 100%, #17100B, transparent 70%);
+  }
+  .strip .preview .pv-frame::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(247,232,210,0.08) 1px, transparent 1px);
+    background-size: 3px 3px;
+    mix-blend-mode: overlay;
+  }
+  .strip .preview .pv-meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 8px; padding: 0 4px;
+  }
+  .strip .preview .pv-meta .t {
+    font-family: var(--font-display); font-size: 14px; font-weight: 500;
+    color: var(--c-fg-primary); letter-spacing: -0.01em;
+  }
+  .strip .preview .pv-meta .ts {
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary);
+    letter-spacing: 0.04em;
+  }
+  .strip .preview::after {
+    content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%) rotate(45deg);
+    width: 12px; height: 12px; background: rgba(14,9,6,0.85);
+    border-right: 3px solid rgba(14,9,6,0.85);
+    border-bottom: 3px solid rgba(14,9,6,0.85);
+  }
+
+  /* Chapter labels above strip */
+  .chapters-line {
+    display: flex; justify-content: space-between;
+    padding: 0 8px 10px;
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-fg-tertiary);
+  }
+  .chapters-line b {
+    font-family: var(--font-mono); color: var(--c-accent-200);
+    font-weight: 500;
+    border-bottom: 1px solid var(--c-accent-400);
+    padding-bottom: 4px;
+  }
+
+  .time-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px;
+    font-family: var(--font-mono); font-size: 13px;
+    color: var(--c-fg-secondary); letter-spacing: 0.04em;
+  }
+  .time-row .now-t { color: var(--c-fg-primary); font-weight: 500; font-size: 14px; }
+  .time-row .left-t { color: var(--c-fg-tertiary); }
+  .time-row .sep { opacity: 0.3; margin: 0 8px; }
+
+  /* Controls row */
+  .controls {
+    margin-top: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ctrl {
+    height: 48px; padding: 0 16px;
+    border-radius: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 500;
+    color: var(--c-fg-secondary);
+    background: rgba(14,9,6,0.55); backdrop-filter: blur(10px);
+    border: 1px solid var(--c-line);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .ctrl:hover { color: var(--c-fg-primary); background: rgba(14,9,6,0.82); border-color: var(--c-line-strong); }
+  .ctrl.icon { width: 48px; padding: 0; justify-content: center; }
+  .ctrl.active {
+    background: rgba(232,148,64,0.18);
+    color: var(--c-accent-200);
+    border-color: rgba(232,148,64,0.4);
+  }
+  .ctrl .k {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--c-fg-tertiary);
+  }
+  .ctrl-play {
+    height: 64px; width: 64px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.25),
+                0 12px 28px rgba(200,100,20,0.5);
+    display: grid; place-items: center;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .ctrl-play:hover { transform: scale(1.04); }
+  .ctrl-play:active { transform: scale(0.96); }
+  .ctrl-spacer { flex: 1; }
+
+  /* Volume slider mini */
+  .vol {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 0 14px; height: 48px;
+    border-radius: 14px;
+    background: rgba(14,9,6,0.55); backdrop-filter: blur(10px);
+    border: 1px solid var(--c-line);
+  }
+  .vol svg { flex: none; color: var(--c-fg-secondary); }
+  .vol .track {
+    width: 90px; height: 4px; border-radius: 999px;
+    background: rgba(247,232,210,0.12);
+    position: relative;
+  }
+  .vol .track .fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 64%;
+    background: linear-gradient(90deg, var(--c-accent-400), var(--c-accent-300));
+    border-radius: 999px;
+  }
+  .vol .track .fill::after {
+    content: ''; position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--c-accent-200); box-shadow: 0 0 0 2px #0E0906, 0 0 10px var(--c-accent-300);
+  }
+
+  /* ============ CENTER PAUSE OVERLAY ============ */
+  .pause-overlay {
+    position: absolute; inset: 0; z-index: 40;
+    display: grid; place-items: center;
+    background: radial-gradient(60% 60% at 50% 50%, rgba(0,0,0,0.35), rgba(0,0,0,0.55) 75%, rgba(0,0,0,0.75) 100%);
+    backdrop-filter: blur(8px) saturate(1.1);
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+  .player[data-state="paused"] .pause-overlay { opacity: 1; pointer-events: auto; }
+  .pause-overlay .big-play {
+    width: 128px; height: 128px; border-radius: 50%;
+    background: rgba(14,9,6,0.75); backdrop-filter: blur(18px);
+    border: 1px solid rgba(247,232,210,0.2);
+    display: grid; place-items: center;
+    color: var(--c-fg-primary);
+    animation: big-play-breathe 3s ease-in-out infinite;
+    cursor: pointer;
+  }
+  @keyframes big-play-breathe {
+    0%,100% { box-shadow: 0 0 0 0 rgba(232,148,64,0.4); }
+    50%     { box-shadow: 0 0 0 24px rgba(232,148,64,0); }
+  }
+  .pause-overlay .pause-copy {
+    position: absolute; left: 48px; top: 48%; transform: translateY(-50%);
+    max-width: 360px;
+  }
+  .pause-overlay .pause-copy .k {
+    font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--c-accent-300); margin-bottom: 10px;
+  }
+  .pause-overlay .pause-copy h2 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 56px; line-height: 0.95; letter-spacing: -0.03em;
+    margin: 0 0 16px;
+  }
+  .pause-overlay .pause-copy p {
+    margin: 0; color: var(--c-fg-secondary); font-size: 15px; line-height: 1.55;
+  }
+
+  /* ============ MIKA CARDS (bottom-right assistant) ============ */
+  .mika-card {
+    position: absolute; right: 32px; bottom: 220px; z-index: 35;
+    width: 360px;
+    background: rgba(14,9,6,0.88); backdrop-filter: blur(18px) saturate(1.1);
+    border: 1px solid var(--c-line-strong); border-radius: 22px;
+    padding: 16px 18px 16px 16px;
+    display: flex; gap: 14px; align-items: flex-start;
+    box-shadow: 0 28px 60px rgba(0,0,0,0.55);
+    opacity: 0; transform: translateY(14px) scale(0.96);
+    pointer-events: none;
+    transition: opacity var(--dur-slow) var(--ease-out),
+                transform var(--dur-slow) var(--ease-out);
+  }
+  .player[data-state="skip-intro"] .mika-card.skip,
+  .player[data-state="next-up"] .mika-card.nextup,
+  .player[data-state="mika"] .mika-card.explain {
+    opacity: 1; transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .mika-card .mica-holder { flex: none; }
+  .mika-card .mica-holder .mika { --mika-size: 64px; }
+  .mika-card .body { flex: 1; }
+  .mika-card .body .k {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--c-accent-300); margin-bottom: 4px;
+  }
+  .mika-card .body h4 {
+    margin: 0 0 6px; font-family: var(--font-display); font-size: 17px; font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .mika-card .body p {
+    margin: 0 0 12px; font-size: 13px; line-height: 1.45;
+    color: var(--c-fg-secondary);
+  }
+  .mika-card .actions { display: flex; gap: 8px; }
+  .mika-card .mc-btn {
+    padding: 9px 14px; border-radius: 12px;
+    font-size: 12.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .mika-card .mc-btn.primary {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .mika-card .mc-btn.ghost {
+    background: rgba(247,232,210,0.06); color: var(--c-fg-secondary);
+    border: 1px solid var(--c-line);
+  }
+  .mika-card .mc-btn:hover { transform: translateY(-1px); }
+
+  /* Next-up ring progress */
+  .mika-card.nextup .ring-tiny {
+    position: absolute; right: 16px; top: 16px;
+    width: 28px; height: 28px;
+  }
+  .mika-card.nextup .ring-tiny svg { transform: rotate(-90deg); }
+  .mika-card.nextup .ring-tiny svg .tr { stroke: rgba(247,232,210,0.1); stroke-width: 3; fill: none; }
+  .mika-card.nextup .ring-tiny svg .pr { stroke: var(--c-accent-400); stroke-width: 3; fill: none;
+    stroke-linecap: round; stroke-dasharray: 75; stroke-dashoffset: 28; }
+  .mika-card.nextup .ring-tiny .num {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--c-accent-200);
+  }
+  .mika-card.nextup .nextup-thumb {
+    margin-top: 8px;
+    display: flex; gap: 10px; align-items: center;
+    padding: 8px; background: rgba(247,232,210,0.04);
+    border-radius: 14px; border: 1px solid var(--c-line);
+  }
+  .mika-card.nextup .nextup-thumb .t {
+    width: 56px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #7BA05B, #1f1611);
+    flex: none; position: relative; overflow: hidden;
+  }
+  .mika-card.nextup .nextup-thumb .t::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(40% 60% at 50% 40%, rgba(247,232,210,0.2), transparent 60%);
+  }
+  .mika-card.nextup .nextup-thumb .tm {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .mika-card.nextup .nextup-thumb .tm .n {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--c-fg-tertiary);
+  }
+  .mika-card.nextup .nextup-thumb .tm .tt {
+    font-size: 13px; font-weight: 500;
+  }
+
+  /* Explain card (Mika mode) — wider with quote */
+  .mika-card.explain { width: 440px; align-items: flex-start; }
+  .mika-card.explain .mica-holder .mika { --mika-size: 72px; }
+  .mika-card.explain .body h4 { font-size: 18px; }
+  .mika-card.explain .body .quote {
+    margin-top: 10px; padding: 10px 14px;
+    background: rgba(247,232,210,0.04); border-radius: 12px;
+    border-left: 2px solid var(--c-accent-400);
+    font-style: italic; font-size: 13px; color: var(--c-fg-secondary); line-height: 1.5;
+  }
+
+  /* ============ SUBS / AUDIO PANEL ============ */
+  .subs-panel {
+    position: absolute; right: 0; top: 0; bottom: 0; z-index: 50;
+    width: 380px;
+    background: rgba(14,9,6,0.94); backdrop-filter: blur(28px) saturate(1.2);
+    border-left: 1px solid var(--c-line-strong);
+    transform: translateX(100%);
+    transition: transform var(--dur-slow) var(--ease-out);
+    overflow-y: auto;
+    padding: 28px 24px;
+  }
+  .player[data-state="subs"] .subs-panel { transform: translateX(0); }
+  .subs-panel .sp-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .subs-panel .sp-head h3 {
+    margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: -0.01em;
+  }
+  .subs-panel .sp-close {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: transparent; color: var(--c-fg-secondary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .subs-panel .sp-close:hover { background: rgba(247,232,210,0.06); color: var(--c-fg-primary); }
+
+  .sp-section {
+    margin-bottom: 26px;
+  }
+  .sp-section .sp-kicker {
+    font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--c-fg-tertiary); margin-bottom: 10px;
+  }
+  .sp-option {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px; border-radius: 14px;
+    font-size: 14px; color: var(--c-fg-secondary);
+    background: rgba(247,232,210,0.02);
+    border: 1px solid transparent;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .sp-option:hover { background: rgba(247,232,210,0.05); color: var(--c-fg-primary); }
+  .sp-option.active {
+    background: rgba(232,148,64,0.12);
+    border-color: rgba(232,148,64,0.3);
+    color: var(--c-accent-200);
+  }
+  .sp-option .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid rgba(247,232,210,0.25);
+    flex: none;
+  }
+  .sp-option.active .dot {
+    border-color: var(--c-accent-300);
+    background: radial-gradient(circle, var(--c-accent-300) 0 3px, transparent 4px);
+  }
+  .sp-option .meta {
+    margin-left: auto; font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-fg-muted); letter-spacing: 0.08em;
+  }
+
+  /* Subtitle size scale */
+  .size-scale {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    padding: 6px; background: rgba(247,232,210,0.04);
+    border-radius: 14px;
+  }
+  .size-scale button {
+    padding: 10px 0; border-radius: 10px;
+    font-family: var(--font-display); font-weight: 500;
+    color: var(--c-fg-secondary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .size-scale button.active {
+    background: var(--c-bg-raised-3); color: var(--c-fg-primary);
+    box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  }
+  .size-scale button:nth-child(1){ font-size: 12px; }
+  .size-scale button:nth-child(2){ font-size: 14px; }
+  .size-scale button:nth-child(3){ font-size: 17px; }
+  .size-scale button:nth-child(4){ font-size: 21px; }
+
+  /* Live subtitle shown on screen */
+  .sub-live {
+    position: absolute; left: 50%; bottom: 180px; transform: translateX(-50%);
+    z-index: 25;
+    max-width: 70%;
+    font-family: var(--font-display); font-weight: 500;
+    font-size: 26px; line-height: 1.25; letter-spacing: -0.005em;
+    color: #F7E8D2; text-align: center;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.9);
+    padding: 6px 18px;
+    background: rgba(14,9,6,0.32);
+    border-radius: 10px;
+    opacity: 0; transition: opacity var(--dur-slow) var(--ease-out);
+  }
+  .player[data-subs="on"] .sub-live { opacity: 1; }
+
+  /* ============ CENTER MIKA NEST (idle/immersed peek) ============ */
+  .center-mika-nest {
+    position: absolute; left: 28px; bottom: 28px; z-index: 25;
+    display: flex; align-items: flex-end; gap: 10px;
+    opacity: 0.85; transition: opacity var(--dur-slow) var(--ease-out);
+  }
+  .center-mika-nest .mika { --mika-size: 54px; }
+  .center-mika-nest .hint {
+    padding: 8px 12px 8px 10px;
+    background: rgba(14,9,6,0.65); backdrop-filter: blur(14px);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px 999px 999px 6px;
+    font-size: 12px; color: var(--c-fg-secondary);
+    display: flex; align-items: center; gap: 6px;
+    margin-bottom: 4px;
+  }
+  .center-mika-nest .hint kbd {
+    background: rgba(247,232,210,0.08);
+    padding: 2px 6px; border-radius: 5px;
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-accent-200);
+  }
+  /* hide nest in certain states */
+  .player[data-state="paused"] .center-mika-nest,
+  .player[data-state="subs"] .center-mika-nest,
+  .player[data-state="mika"] .center-mika-nest { opacity: 0; }
+
+  /* ============ DEMO BAR ============ */
+  .demo-bar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 9999; display: inline-flex; gap: 3px; padding: 4px;
+    background: rgba(14,9,6,0.92); backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    box-shadow: 0 24px 56px rgba(0,0,0,0.6);
+  }
+  .demo-bar button {
+    padding: 8px 13px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    color: var(--c-fg-secondary);
+    transition: all var(--dur-base) var(--ease-out);
+    white-space: nowrap;
+  }
+  .demo-bar button:hover { color: var(--c-fg-primary); background: rgba(247,232,210,0.05); }
+  .demo-bar button.active {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .demo-bar .sep { width: 1px; background: var(--c-line); margin: 4px 3px; }
+  .demo-bar .tip {
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-fg-tertiary); padding: 0 10px;
+    display: flex; align-items: center; letter-spacing: 0.04em;
+  }
+
+  /* Keep player visible under demo bar */
+  .player { padding-bottom: 72px; }
+</style>
+</head>
+<body>
+
+<div class="player" id="player" data-state="idle" data-subs="off">
+
+  <!-- Scene -->
+  <div class="scene"></div>
+  <div class="particles">
+    <i style="left:8%;  animation-delay:0s"></i>
+    <i style="left:17%; animation-delay:2.4s"></i>
+    <i style="left:24%; animation-delay:5.1s"></i>
+    <i style="left:36%; animation-delay:8.2s"></i>
+    <i style="left:48%; animation-delay:11.4s"></i>
+    <i style="left:58%; animation-delay:1.8s"></i>
+    <i style="left:68%; animation-delay:4.7s"></i>
+    <i style="left:78%; animation-delay:7.9s"></i>
+    <i style="left:88%; animation-delay:10.2s"></i>
+  </div>
+
+  <!-- Live subtitle -->
+  <div class="sub-live">— Она слышит не нас. Она слышит тишину между нами.</div>
+
+  <!-- TOP BAR -->
+  <div class="top">
+    <button class="btn-back">
+      <cm-icon name="arrowL" size="16"></cm-icon>
+      Назад
+    </button>
+    <div class="now">
+      <span class="k">сейчас смотришь · сериал</span>
+      <span class="title">Лунная станция · С2 · Э3 <span style="color:var(--c-fg-tertiary); font-family:var(--font-mono); font-weight:400; font-size:13px; margin-left:6px;">Сад в невесомости</span></span>
+    </div>
+    <div class="top-spacer"></div>
+    <div class="top-chips">
+      <div class="top-chip"><span class="d"></span>4K · HDR10</div>
+      <div class="top-chip">ATMOS</div>
+      <div class="top-chip" style="color: var(--c-accent-200);">оригинал · JP</div>
+    </div>
+  </div>
+
+  <!-- Center Mika nest (small hint, idle) -->
+  <div class="center-mika-nest">
+    <div class="mika" data-state="sleeping" data-size="md"></div>
+    <div class="hint">Мика тут, если что · <kbd>M</kbd></div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div class="pause-overlay">
+    <div class="pause-copy">
+      <div class="k">сцена · сад в невесомости</div>
+      <h2>Тихо.<br>Возвращайся, когда готова.</h2>
+      <p>Пауза в 12:04 из 24:00. Я запомнил, на чём ты остановилась — и свет в комнате, и громкость.</p>
+    </div>
+    <button class="big-play">
+      <cm-icon name="play" size="42"></cm-icon>
+    </button>
+  </div>
+
+  <!-- MIKA CARDS -->
+  <!-- Skip intro -->
+  <div class="mika-card skip">
+    <div class="mica-holder"><div class="mika" data-state="excited" data-size="md"></div></div>
+    <div class="body">
+      <div class="k">мика · заставка</div>
+      <h4>Пропустить интро? Оно идёт ещё 28 сек</h4>
+      <p>Ты пропустила её на прошлых двух сериях — могу сделать это по умолчанию.</p>
+      <div class="actions">
+        <button class="mc-btn primary"><cm-icon name="forward" size="14"></cm-icon>Пропустить</button>
+        <button class="mc-btn ghost">Всегда</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Next up -->
+  <div class="mika-card nextup">
+    <div class="ring-tiny">
+      <svg width="28" height="28">
+        <circle class="tr" cx="14" cy="14" r="12"/>
+        <circle class="pr" cx="14" cy="14" r="12"/>
+      </svg>
+      <div class="num">10</div>
+    </div>
+    <div class="mica-holder"><div class="mika" data-state="wave" data-size="md"></div></div>
+    <div class="body" style="padding-right: 34px;">
+      <div class="k">мика · дальше</div>
+      <h4>Следующий эпизод через 10</h4>
+      <p>Или останься с финальными титрами — музыка сегодня особенно тёплая.</p>
+      <div class="nextup-thumb">
+        <div class="t"></div>
+        <div class="tm">
+          <span class="n">с2 · э4 · 24 мин</span>
+          <span class="tt">Тихая капсула</span>
+        </div>
+      </div>
+      <div class="actions" style="margin-top: 10px;">
+        <button class="mc-btn primary"><cm-icon name="play" size="14"></cm-icon>Запустить сейчас</button>
+        <button class="mc-btn ghost">Титры</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mika explain -->
+  <div class="mika-card explain">
+    <div class="mica-holder"><div class="mika" data-state="watching" data-size="lg"></div></div>
+    <div class="body">
+      <div class="k">мика рассказывает</div>
+      <h4>Что сейчас происходит?</h4>
+      <p>Мидори впервые услышала, как растение отвечает ей по имени. Это поворотная сцена сезона — режиссёр репетировала её 11 дней.</p>
+      <div class="quote">«Голос растения звучит в той же тональности, что и колыбельная, которую пела мама Мидори» — из интервью Hana Tanaka.</div>
+      <div class="actions" style="margin-top: 10px;">
+        <button class="mc-btn ghost"><cm-icon name="bookmark" size="14"></cm-icon>Закладка</button>
+        <button class="mc-btn ghost">Ещё факт</button>
+        <button class="mc-btn ghost" onclick="setState('idle')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBS PANEL -->
+  <div class="subs-panel">
+    <div class="sp-head">
+      <h3>Голос и субтитры</h3>
+      <button class="sp-close" onclick="setState('idle')"><cm-icon name="close" size="16"></cm-icon></button>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-kicker">озвучка</div>
+      <div class="sp-option active">
+        <span class="dot"></span>
+        <span>Оригинал · японский</span>
+        <span class="meta">5.1</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>Русский · полный дубляж</span>
+        <span class="meta">5.1 ATMOS</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>Русский · многоголосый</span>
+        <span class="meta">STEREO</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>English</span>
+        <span class="meta">5.1</span>
+      </div>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-kicker">субтитры</div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>Выключены</span>
+      </div>
+      <div class="sp-option active">
+        <span class="dot"></span>
+        <span>Русские · форсированные</span>
+        <span class="meta">авто</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>Русские · все</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>English</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>日本語 · для слабослышащих</span>
+      </div>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-kicker">размер субтитров</div>
+      <div class="size-scale">
+        <button>S</button>
+        <button class="active">M</button>
+        <button>L</button>
+        <button>XL</button>
+      </div>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-kicker">режим</div>
+      <div class="sp-option active">
+        <span class="dot"></span>
+        <span>Тёплый · ночной</span>
+        <span class="meta">−2 LUX</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>Кинотеатр</span>
+      </div>
+      <div class="sp-option">
+        <span class="dot"></span>
+        <span>Яркий</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CONTROLS -->
+  <div class="bottom">
+    <!-- Chapters line -->
+    <div class="chapters-line">
+      <span>01 · открытие</span>
+      <span>02 · оранжерея</span>
+      <b>03 · сад в невесомости</b>
+      <span>04 · цветение</span>
+      <span>05 · титры</span>
+    </div>
+
+    <!-- Film strip scrubber -->
+    <div class="strip" id="strip">
+      <div class="strip-inner">
+        <!-- 40 frames, grouped by chapter -->
+        <!-- Chapter 1 -->
+        <div class="f" data-chapter style="--f-a:#4a2418; --f-b:#17100B; --f-glow: rgba(222,122,34,0.3);"></div>
+        <div class="f" style="--f-a:#4a2418; --f-b:#17100B;"></div>
+        <div class="f" style="--f-a:#5a2c1c; --f-b:#17100B;"></div>
+        <div class="f" style="--f-a:#6a3420; --f-b:#1a110c;"></div>
+        <div class="f" style="--f-a:#7a3c24; --f-b:#1a110c;"></div>
+        <div class="f" style="--f-a:#8A3A2A; --f-b:#1f1611;"></div>
+        <div class="f" style="--f-a:#8A3A2A; --f-b:#1f1611;"></div>
+        <div class="f" style="--f-a:#8A3A2A; --f-b:#1f1611;"></div>
+        <!-- Chapter 2 -->
+        <div class="f" data-chapter style="--f-a:#7BA05B; --f-b:#1f2a17;"></div>
+        <div class="f" style="--f-a:#7BA05B; --f-b:#1f2a17;"></div>
+        <div class="f" style="--f-a:#8AB064; --f-b:#1f2a17;"></div>
+        <div class="f" style="--f-a:#8AB064; --f-b:#253220;"></div>
+        <div class="f" style="--f-a:#A5C17A; --f-b:#253220;"></div>
+        <div class="f" style="--f-a:#A5C17A; --f-b:#253220;"></div>
+        <!-- Chapter 3 (current) -->
+        <div class="f" data-chapter style="--f-a:#C46B88; --f-b:#2a1d14; --f-glow: rgba(232,148,64,0.5);"></div>
+        <div class="f" style="--f-a:#D67B98; --f-b:#2a1d14; --f-glow: rgba(232,148,64,0.5);"></div>
+        <div class="f" style="--f-a:#E89440; --f-b:#2a1d14; --f-glow: rgba(222,122,34,0.55);"></div>
+        <div class="f" style="--f-a:#E89440; --f-b:#1f1611; --f-glow: rgba(222,122,34,0.6);"></div>
+        <div class="f" style="--f-a:#F0A856; --f-b:#2a1d14; --f-glow: rgba(222,122,34,0.55);"></div>
+        <div class="f" style="--f-a:#E89440; --f-b:#2a1d14; --f-glow: rgba(222,122,34,0.5);"></div>
+        <div class="f" style="--f-a:#D67B98; --f-b:#1f1611;"></div>
+        <div class="f" style="--f-a:#C46B88; --f-b:#17100B;"></div>
+        <!-- Chapter 4 -->
+        <div class="f" data-chapter style="--f-a:#6E7BA3; --f-b:#17100B;"></div>
+        <div class="f" style="--f-a:#6E7BA3; --f-b:#17100B;"></div>
+        <div class="f" style="--f-a:#7E8BB3; --f-b:#1a110c;"></div>
+        <div class="f" style="--f-a:#8E9BC3; --f-b:#1a110c;"></div>
+        <div class="f" style="--f-a:#8E9BC3; --f-b:#1a110c;"></div>
+        <div class="f" style="--f-a:#9EABD3; --f-b:#1f1611;"></div>
+        <div class="f" style="--f-a:#9EABD3; --f-b:#1f1611;"></div>
+        <div class="f" style="--f-a:#AEBBE3; --f-b:#1f1611;"></div>
+        <!-- Chapter 5 credits -->
+        <div class="f" data-chapter style="--f-a:#3a2a1e; --f-b:#17100B;"></div>
+        <div class="f" style="--f-a:#3a2a1e; --f-b:#17100B;"></div>
+        <div class="f" style="--f-a:#2a1d14; --f-b:#0E0906;"></div>
+        <div class="f" style="--f-a:#2a1d14; --f-b:#0E0906;"></div>
+        <div class="f" style="--f-a:#17100B; --f-b:#0E0906;"></div>
+      </div>
+
+      <!-- Played overlay -->
+      <div class="played" id="played" style="width: 50%;"></div>
+
+      <!-- Hover preview -->
+      <div class="preview" id="preview" style="left: 50%;">
+        <div class="pv-frame"></div>
+        <div class="pv-meta">
+          <span class="t">сад в невесомости</span>
+          <span class="ts">12:04 / 24:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Time row -->
+    <div class="time-row">
+      <div>
+        <span class="now-t">12:04</span>
+        <span class="sep">/</span>
+        <span>24:00</span>
+      </div>
+      <div class="left-t">ещё 11:56 · закончится в 22:41</div>
+    </div>
+
+    <!-- Controls row -->
+    <div class="controls">
+      <button class="ctrl icon" title="−10 сек"><cm-icon name="back10" size="20"></cm-icon></button>
+      <button class="ctrl-play" onclick="togglePlay()" id="playBtn">
+        <cm-icon name="pause" size="28" id="playIcon"></cm-icon>
+      </button>
+      <button class="ctrl icon" title="+10 сек"><cm-icon name="fwd10" size="20"></cm-icon></button>
+
+      <div class="vol">
+        <cm-icon name="volume" size="18"></cm-icon>
+        <div class="track"><div class="fill"></div></div>
+      </div>
+
+      <div class="ctrl-spacer"></div>
+
+      <button class="ctrl" onclick="setState('subs')">
+        <cm-icon name="captions" size="16"></cm-icon>
+        <span>Субтитры</span>
+        <span class="k">RU</span>
+      </button>
+      <button class="ctrl" onclick="setState('subs')">
+        <cm-icon name="audio" size="16"></cm-icon>
+        <span>Озвучка</span>
+        <span class="k">JP</span>
+      </button>
+      <button class="ctrl icon" title="Качество"><cm-icon name="settings" size="18"></cm-icon></button>
+      <button class="ctrl icon" title="PIP"><cm-icon name="pip" size="18"></cm-icon></button>
+      <button class="ctrl icon" title="Фулскрин"><cm-icon name="expand" size="18"></cm-icon></button>
+    </div>
+  </div>
+</div>
+
+<!-- DEMO BAR -->
+<div class="demo-bar">
+  <button data-go="idle" class="active">Idle</button>
+  <button data-go="immersed">Immersed</button>
+  <button data-go="paused">Pause</button>
+  <button data-go="scrub">Scrub</button>
+  <button data-go="skip-intro">Skip intro</button>
+  <button data-go="next-up">Next up</button>
+  <button data-go="subs">Субтитры</button>
+  <button data-go="mika">Мика</button>
+  <div class="sep"></div>
+  <button onclick="toggleSubs()" id="subsToggle">CC <span style="opacity:0.5; margin-left:4px;">off</span></button>
+  <div class="tip">пробел · пауза</div>
+</div>
+
+<script>
+  const player = document.getElementById('player');
+  const playIcon = document.getElementById('playIcon');
+  const played = document.getElementById('played');
+  const preview = document.getElementById('preview');
+  const strip = document.getElementById('strip');
+
+  let playing = true;
+  let position = 0.50; // fraction 0–1
+
+  function setState(s) {
+    player.setAttribute('data-state', s);
+    document.querySelectorAll('.demo-bar [data-go]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-go') === s);
+    });
+  }
+  window.setState = setState;
+
+  document.querySelectorAll('.demo-bar [data-go]').forEach(btn => {
+    btn.addEventListener('click', () => setState(btn.getAttribute('data-go')));
+  });
+
+  function togglePlay() {
+    playing = !playing;
+    playIcon.setAttribute('name', playing ? 'pause' : 'play');
+    setState(playing ? 'idle' : 'paused');
+  }
+  window.togglePlay = togglePlay;
+
+  function toggleSubs() {
+    const cur = player.getAttribute('data-subs');
+    const next = cur === 'on' ? 'off' : 'on';
+    player.setAttribute('data-subs', next);
+    const btn = document.getElementById('subsToggle');
+    btn.innerHTML = 'CC <span style="opacity:0.5; margin-left:4px;">' + next + '</span>';
+  }
+  window.toggleSubs = toggleSubs;
+
+  // Strip hover preview
+  strip.addEventListener('mousemove', e => {
+    const rect = strip.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const clamped = Math.max(0.02, Math.min(0.98, x));
+    preview.style.left = (clamped * 100) + '%';
+    strip.classList.add('hovering');
+  });
+  strip.addEventListener('mouseleave', () => strip.classList.remove('hovering'));
+  strip.addEventListener('click', e => {
+    const rect = strip.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    position = Math.max(0, Math.min(1, x));
+    played.style.width = (position * 100) + '%';
+  });
+
+  // Keyboard
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    if (e.key.toLowerCase() === 'm') setState('mika');
+    if (e.key === 'Escape') setState('idle');
+    if (e.key.toLowerCase() === 'c') toggleSubs();
+  });
+</script>
+</body>
+</html>

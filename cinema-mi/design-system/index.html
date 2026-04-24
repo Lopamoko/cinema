@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mika Watch — дизайн-система</title>
+<meta name="viewport" content="width=1440, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<script src="icons.js" defer></script>
+<script src="mika.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--c-bg-void); }
+  body {
+    font-family: var(--font-sans);
+    color: var(--c-fg-primary);
+    font-size: var(--fs-body);
+    line-height: var(--lh-normal);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 72px 56px 120px; }
+
+  /* ---------------- Header band ---------------- */
+  .masthead {
+    position: relative;
+    border-radius: var(--r-2xl);
+    padding: 64px 56px 72px;
+    background:
+      radial-gradient(80% 120% at 100% 0%, rgba(222,122,34,0.22), transparent 60%),
+      radial-gradient(60% 90% at 0% 100%, rgba(184,134,74,0.18), transparent 60%),
+      linear-gradient(180deg, #241812 0%, #17100B 100%);
+    overflow: hidden;
+    border: 1px solid var(--c-line);
+    box-shadow: var(--sh-xl);
+  }
+  .masthead::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(rgba(247,232,210,0.05) 1px, transparent 1px);
+    background-size: 6px 6px;
+    mask-image: radial-gradient(80% 60% at 30% 20%, #000, transparent 70%);
+    pointer-events: none;
+  }
+  .mast-kicker {
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    letter-spacing: var(--tracking-caps);
+    color: var(--c-accent-300);
+    text-transform: uppercase;
+  }
+  .mast-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    font-weight: 600;
+    margin: 16px 0 12px;
+    max-width: 18ch;
+  }
+  .mast-title em {
+    font-style: normal;
+    color: var(--c-accent-300);
+  }
+  .mast-sub {
+    max-width: 56ch;
+    color: var(--c-fg-secondary);
+    font-size: 18px;
+    line-height: var(--lh-normal);
+  }
+  .mast-meta {
+    margin-top: 36px;
+    display: flex; gap: 40px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--c-fg-tertiary);
+  }
+  .mast-meta b { color: var(--c-fg-primary); font-weight: 500; }
+
+  /* ---------------- Section shell ---------------- */
+  section.block { margin-top: 72px; }
+  .block-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .block-head h2 {
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    letter-spacing: var(--tracking-tight);
+    margin: 0;
+    font-weight: 600;
+  }
+  .block-head .num {
+    font-family: var(--font-mono);
+    color: var(--c-fg-tertiary);
+    font-size: var(--fs-small);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+
+  /* ---------------- Grid helpers ---------------- */
+  .grid { display: grid; gap: 16px; }
+  .g-2 { grid-template-columns: repeat(2, 1fr); }
+  .g-3 { grid-template-columns: repeat(3, 1fr); }
+  .g-4 { grid-template-columns: repeat(4, 1fr); }
+  .g-5 { grid-template-columns: repeat(5, 1fr); }
+  .g-6 { grid-template-columns: repeat(6, 1fr); }
+
+  .panel {
+    background: var(--c-bg-raised);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-xl);
+    padding: 24px;
+  }
+  .panel-lg { padding: 32px; }
+
+  /* ---------------- LOGO — wordmark + mark ---------------- */
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--c-fg-primary);
+  }
+  .logo .mark {
+    width: 40px; height: 40px;
+    display: inline-grid; place-items: center;
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    border-radius: 14px / 16px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.20),
+      inset 0 -6px 10px rgba(0,0,0,0.25),
+      0 8px 18px rgba(200,100,20,0.35);
+    position: relative;
+  }
+  .logo .mark::before {
+    /* the 'eye'—a bitten squircle that suggests a film perforation & focus dot */
+    content: '';
+    width: 14px; height: 14px;
+    border-radius: 5px / 6px;
+    background: var(--c-bg-void);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .logo .mark::after {
+    content: '';
+    position: absolute; right: 6px; bottom: 6px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--c-accent-100);
+    box-shadow: 0 0 10px var(--c-accent-200);
+  }
+  .logo .word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: -0.03em;
+  }
+  .logo .word .dot { color: var(--c-accent-400); }
+
+  .logo.sm .mark { width: 28px; height: 28px; border-radius: 10px / 12px; }
+  .logo.sm .mark::before { width: 10px; height: 10px; border-radius: 4px; }
+  .logo.sm .mark::after { width: 4px; height: 4px; right: 5px; bottom: 5px; }
+  .logo.sm .word { font-size: 20px; }
+
+  .logo.lg .mark { width: 72px; height: 72px; border-radius: 22px / 26px; }
+  .logo.lg .mark::before { width: 26px; height: 26px; border-radius: 9px / 11px; }
+  .logo.lg .mark::after { width: 10px; height: 10px; right: 12px; bottom: 12px; }
+  .logo.lg .word { font-size: 52px; }
+
+  /* Logo grid swatches */
+  .logo-tile {
+    height: 220px;
+    display: grid; place-items: center;
+    border-radius: var(--r-xl);
+    border: 1px solid var(--c-line);
+    position: relative;
+    overflow: hidden;
+  }
+  .logo-tile .label {
+    position: absolute;
+    left: 16px; bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    color: var(--c-fg-tertiary);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+  }
+  .bg-void { background: var(--c-bg-void); }
+  .bg-base { background: var(--c-bg-base); }
+  .bg-raised { background: var(--c-bg-raised); }
+  .bg-cream { background: var(--c-bg-inverse); }
+  .bg-amber { background: linear-gradient(135deg, var(--c-accent-500), var(--c-accent-700)); }
+  .bg-cocoa-grid {
+    background:
+      linear-gradient(var(--c-line) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, var(--c-line) 1px, transparent 1px) 0 0/24px 24px,
+      var(--c-bg-raised);
+  }
+  .logo-inv .word { color: var(--c-bg-void); }
+  .logo-inv .word .dot { color: var(--c-accent-600); }
+  .logo-inv .mark {
+    background: var(--c-bg-void);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .logo-inv .mark::before { background: var(--c-accent-400); }
+  .logo-inv .mark::after { background: var(--c-bg-void); }
+
+  .logo-mono .mark { background: var(--c-fg-primary); box-shadow: none; }
+  .logo-mono .mark::before { background: var(--c-bg-void); }
+  .logo-mono .mark::after { background: var(--c-fg-primary); }
+  .logo-mono .word .dot { color: var(--c-fg-primary); }
+
+  /* ---------------- COLOR swatches ---------------- */
+  .swatch {
+    border-radius: var(--r-lg);
+    border: 1px solid var(--c-line);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .swatch .fill { height: 110px; position: relative; }
+  .swatch .foot {
+    padding: 12px 14px 14px;
+    background: var(--c-bg-raised);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .swatch .name {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .swatch .hex {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--c-fg-tertiary);
+    letter-spacing: .02em;
+  }
+  .swatch.dark .fill { border-bottom: 1px solid var(--c-line); }
+
+  .ramp {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+  }
+  .ramp .step {
+    aspect-ratio: 1 / 1.15;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+
+  /* ---------------- Type specimens ---------------- */
+  .type-row {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 24px; align-items: baseline;
+    padding: 18px 0;
+    border-bottom: 1px dashed var(--c-line-soft);
+  }
+  .type-row:last-child { border-bottom: 0; }
+  .type-row .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    color: var(--c-fg-tertiary);
+  }
+  .type-row .meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--c-fg-tertiary);
+    white-space: nowrap;
+  }
+
+  .display-hero {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 72px; line-height: 1.02; letter-spacing: -0.03em;
+  }
+  .display-h1 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 48px; line-height: 1.04; letter-spacing: -0.025em;
+  }
+  .display-h2 {
+    font-family: var(--font-display); font-weight: 500;
+    font-size: 36px; line-height: 1.08; letter-spacing: -0.02em;
+  }
+  .ui-h3 {
+    font-family: var(--font-sans); font-weight: 600;
+    font-size: 22px; line-height: 1.25; letter-spacing: -0.01em;
+  }
+  .ui-h4 {
+    font-family: var(--font-sans); font-weight: 600;
+    font-size: 18px; line-height: 1.3;
+  }
+  .ui-body {
+    font-family: var(--font-sans); font-weight: 400;
+    font-size: 15px; line-height: 1.55;
+  }
+  .ui-small {
+    font-family: var(--font-sans); font-weight: 400;
+    font-size: 13px; color: var(--c-fg-secondary);
+  }
+  .ui-caption {
+    font-family: var(--font-mono); font-weight: 500;
+    font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-caps);
+    color: var(--c-fg-tertiary);
+  }
+
+  /* ---------------- Spacing ---------------- */
+  .space-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 0;
+  }
+  .space-row .bar {
+    height: 10px; background: var(--c-accent-500);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(200,100,20,0.35);
+  }
+  .space-row .k {
+    width: 80px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--c-fg-secondary);
+  }
+  .space-row .v {
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary);
+  }
+
+  /* Radii samples */
+  .radius-tile {
+    aspect-ratio: 1;
+    background: linear-gradient(160deg, var(--c-bg-raised-2), var(--c-bg-raised));
+    border: 1px solid var(--c-line);
+    display: grid; place-items: end start;
+    padding: 14px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-secondary);
+  }
+
+  /* Shadow samples */
+  .shadow-tile {
+    aspect-ratio: 16/10;
+    background: var(--c-bg-raised);
+    border-radius: var(--r-lg);
+    display: grid; place-items: end start;
+    padding: 16px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-secondary);
+  }
+
+  /* ---------------- Buttons ---------------- */
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 20px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-sans);
+    font-weight: 600; font-size: 15px;
+    letter-spacing: -0.005em;
+    transition: transform var(--dur-fast) var(--ease-out),
+                background var(--dur-base) var(--ease-out),
+                box-shadow var(--dur-base) var(--ease-out);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.25),
+      inset 0 -2px 0 rgba(0,0,0,0.25),
+      0 6px 16px rgba(200,100,20,0.40);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(180deg, var(--c-accent-300), var(--c-accent-500));
+  }
+  .btn-secondary {
+    background: var(--c-bg-raised-2);
+    color: var(--c-fg-primary);
+    box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  }
+  .btn-secondary:hover { background: var(--c-bg-raised-3); }
+  .btn-ghost {
+    background: transparent; color: var(--c-fg-primary);
+    box-shadow: inset 0 0 0 1px var(--c-line);
+  }
+  .btn-ghost:hover { background: var(--c-bg-raised); }
+  .btn-quiet {
+    background: transparent; color: var(--c-fg-secondary);
+    padding: 10px 12px;
+  }
+  .btn-quiet:hover { color: var(--c-fg-primary); background: var(--c-bg-raised); }
+  .btn-danger {
+    background: var(--c-danger); color: var(--c-fg-primary);
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.20);
+  }
+  .btn-sm { padding: 8px 14px; font-size: 13px; }
+  .btn-lg { padding: 16px 28px; font-size: 17px; }
+  .btn-icon {
+    width: 44px; height: 44px;
+    padding: 0; border-radius: 16px;
+    justify-content: center;
+  }
+  .btn-icon.round { border-radius: 999px; }
+  .btn:focus-visible { outline: 0; box-shadow: var(--sh-focus); }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  /* ---------------- Inputs ---------------- */
+  .field {
+    display: flex; flex-direction: column; gap: 6px;
+    max-width: 360px;
+  }
+  .field label {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  }
+  .input {
+    background: var(--c-bg-raised-2);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-md);
+    color: var(--c-fg-primary);
+    padding: 14px 16px;
+    font-family: var(--font-sans); font-size: 15px;
+    transition: border-color var(--dur-base) var(--ease-out),
+                box-shadow var(--dur-base) var(--ease-out),
+                background var(--dur-base) var(--ease-out);
+  }
+  .input::placeholder { color: var(--c-fg-tertiary); }
+  .input:hover { background: var(--c-bg-raised-3); }
+  .input:focus {
+    outline: 0;
+    border-color: var(--c-accent-400);
+    box-shadow: var(--sh-focus);
+    background: var(--c-bg-raised-3);
+  }
+  .input.error { border-color: var(--c-danger); }
+  .hint { font-size: 12px; color: var(--c-fg-tertiary); }
+  .hint.error { color: var(--c-danger); }
+
+  .checkbox {
+    display: inline-flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    font-size: 14px; color: var(--c-fg-secondary);
+  }
+  .checkbox .box {
+    width: 20px; height: 20px; border-radius: 7px;
+    border: 1.5px solid var(--c-line-strong);
+    background: var(--c-bg-raised-2);
+    display: grid; place-items: center;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .checkbox input { display: none; }
+  .checkbox input:checked + .box {
+    background: var(--c-accent-500);
+    border-color: var(--c-accent-400);
+  }
+  .checkbox input:checked + .box::after {
+    content: ''; width: 10px; height: 6px;
+    border-left: 2px solid var(--c-fg-on-accent);
+    border-bottom: 2px solid var(--c-fg-on-accent);
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  /* toggle */
+  .toggle { width: 42px; height: 26px; background: var(--c-bg-raised-3); border-radius: 999px;
+    position: relative; cursor: pointer; transition: background var(--dur-base) var(--ease-out);
+    box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  }
+  .toggle::after { content: ''; width: 20px; height: 20px; background: var(--c-fg-primary);
+    border-radius: 50%; position: absolute; top: 3px; left: 3px;
+    transition: left var(--dur-base) var(--ease-out); box-shadow: 0 2px 4px rgba(0,0,0,.4);
+  }
+  .toggle.on { background: var(--c-accent-500); box-shadow: inset 0 0 0 1px var(--c-accent-400); }
+  .toggle.on::after { left: 19px; }
+
+  /* ---------------- Badges / tags / rating ---------------- */
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 999px;
+    font-family: var(--font-sans); font-weight: 500; font-size: 12px;
+    background: var(--c-bg-raised-2);
+    color: var(--c-fg-secondary);
+    border: 1px solid var(--c-line);
+  }
+  .badge.solid { background: var(--c-accent-500); color: var(--c-fg-on-accent); border-color: transparent; font-weight: 600; }
+  .badge.new { background: rgba(123,160,91,.14); color: var(--c-success); border-color: rgba(123,160,91,.3); }
+  .badge.hd {
+    background: rgba(196,168,120,.12); color: var(--c-info);
+    border-color: rgba(196,168,120,.3); letter-spacing: .08em; font-weight: 600;
+  }
+  .badge.age {
+    background: var(--c-bg-raised-3); color: var(--c-fg-primary);
+    border-color: var(--c-line-strong);
+    font-family: var(--font-mono); letter-spacing: .04em;
+  }
+  .badge.genre {
+    background: rgba(184,134,74,0.12);
+    color: var(--c-caramel-300);
+    border-color: rgba(184,134,74,0.28);
+  }
+  .badge.dot::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  }
+
+  .rating {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 8px; border-radius: 999px;
+    font-family: var(--font-mono); font-weight: 500; font-size: 12px;
+    background: rgba(232,148,64,0.12);
+    color: var(--c-accent-200);
+    border: 1px solid rgba(232,148,64,0.3);
+  }
+
+  /* ---------------- Poster / card ---------------- */
+  .poster {
+    position: relative;
+    aspect-ratio: 2/3;
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    background: var(--c-bg-raised-2);
+    box-shadow: var(--sh-md);
+  }
+  .poster.wide { aspect-ratio: 16/9; }
+  .poster.sq { aspect-ratio: 1; }
+  .poster .ph {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(135deg,
+        rgba(247,232,210,0.04) 0 10px,
+        transparent 10px 22px),
+      linear-gradient(160deg, #3a2a1e, #1f1611);
+  }
+  .poster .tag {
+    position: absolute; top: 12px; left: 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 9px; border-radius: 999px;
+    background: rgba(14,9,6,0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: .1em; color: var(--c-accent-100);
+    border: 1px solid var(--c-line-strong);
+  }
+  .poster .agei {
+    position: absolute; top: 12px; right: 12px;
+    padding: 3px 7px; border-radius: 6px;
+    font-family: var(--font-mono); font-size: 10px;
+    background: rgba(14,9,6,0.7);
+    color: var(--c-fg-primary);
+    border: 1px solid var(--c-line-strong);
+  }
+  .poster .title {
+    position: absolute; left: 16px; right: 16px; bottom: 14px;
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 20px; line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .poster .meta {
+    position: absolute; left: 16px; right: 16px; bottom: -6px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary);
+  }
+  .poster .progress {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 4px; background: rgba(14,9,6,0.6);
+  }
+  .poster .progress > i { display: block; height: 100%; background: var(--c-accent-400); }
+  .poster .gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg,
+      rgba(14,9,6,0.92) 0%,
+      rgba(14,9,6,0.4) 35%,
+      transparent 60%);
+  }
+
+  .card-film {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card-film .sub {
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary);
+    letter-spacing: .04em;
+  }
+  .card-film .name {
+    font-family: var(--font-sans); font-weight: 600; font-size: 14px;
+    line-height: 1.2;
+  }
+
+  /* ---------------- Player mock ---------------- */
+  .player {
+    aspect-ratio: 16/9; border-radius: var(--r-xl);
+    position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #2a1d14, #120b07);
+    box-shadow: var(--sh-lg);
+  }
+  .player::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 70% at 70% 30%, rgba(222,122,34,0.3), transparent 60%),
+      radial-gradient(50% 60% at 20% 80%, rgba(184,134,74,0.18), transparent 60%);
+  }
+  .player .hud-top {
+    position: absolute; top: 16px; left: 20px; right: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-secondary);
+    letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  }
+  .player .hud-title {
+    position: absolute; left: 24px; bottom: 168px;
+    font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: -0.01em;
+  }
+  .player .hud-sub {
+    position: absolute; left: 24px; bottom: 144px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary);
+    letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  }
+  .player .bar {
+    position: absolute; left: 24px; right: 24px; bottom: 108px;
+    height: 5px; border-radius: 4px; background: rgba(247,232,210,0.12);
+    overflow: hidden;
+  }
+  .player .bar > i { display: block; width: 38%; height: 100%; background: var(--c-accent-400);
+    box-shadow: 0 0 12px rgba(232,148,64,0.8); position: relative; }
+  .player .bar > i::after {
+    content: ''; position: absolute; right: -5px; top: 50%; width: 14px; height: 14px;
+    background: var(--c-fg-primary); border-radius: 50%; transform: translateY(-50%);
+    box-shadow: 0 0 0 4px rgba(232,148,64,0.4);
+  }
+  .player .time {
+    position: absolute; left: 24px; right: 24px; bottom: 86px;
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary);
+  }
+  .player .ctrl {
+    position: absolute; left: 24px; right: 24px; bottom: 18px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .player .ctrl .right { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+  .pbtn {
+    width: 40px; height: 40px; border-radius: 14px;
+    display: grid; place-items: center;
+    background: rgba(247,232,210,0.08);
+    color: var(--c-fg-primary);
+    cursor: pointer;
+    transition: background var(--dur-base) var(--ease-out);
+  }
+  .pbtn:hover { background: rgba(247,232,210,0.15); }
+  .pbtn.big {
+    width: 56px; height: 56px; border-radius: 18px;
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: 0 8px 22px rgba(200,100,20,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  /* ---------------- States ---------------- */
+  .state {
+    padding: 40px 32px;
+    border: 1px dashed var(--c-line-strong);
+    border-radius: var(--r-xl);
+    text-align: center;
+    color: var(--c-fg-secondary);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .state .ic {
+    width: 56px; height: 56px; border-radius: 20px;
+    background: var(--c-bg-raised-2);
+    display: grid; place-items: center; color: var(--c-accent-300);
+    box-shadow: inset 0 0 0 1px var(--c-line);
+  }
+  .state h4 { margin: 8px 0 0; color: var(--c-fg-primary); font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+  .state p { max-width: 34ch; margin: 0; font-size: 14px; line-height: 1.5; }
+
+  .skeleton {
+    background: linear-gradient(90deg,
+      var(--c-bg-raised) 0%,
+      var(--c-bg-raised-2) 50%,
+      var(--c-bg-raised) 100%);
+    background-size: 200% 100%;
+    animation: sk 1.6s var(--ease-io) infinite;
+    border-radius: var(--r-md);
+  }
+  @keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .toast {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-radius: var(--r-pill);
+    background: var(--c-bg-raised-3);
+    box-shadow: var(--sh-lg);
+    border: 1px solid var(--c-line-strong);
+    font-size: 14px;
+  }
+  .toast .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-success); }
+
+  /* icons row */
+  .icons-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+  .icons-grid .ic {
+    aspect-ratio: 1; display: grid; place-items: center;
+    background: var(--c-bg-raised);
+    border-radius: var(--r-md);
+    color: var(--c-fg-primary);
+    position: relative;
+  }
+  .icons-grid .ic::after {
+    content: attr(data-n);
+    position: absolute; bottom: 6px; left: 0; right: 0;
+    text-align: center;
+    font-family: var(--font-mono); font-size: 9px; color: var(--c-fg-tertiary);
+    letter-spacing: .04em;
+  }
+  .icons-grid .ic cm-icon { margin-top: -14px; }
+
+  /* utility */
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+  .row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  hr.hr { border: 0; border-top: 1px dashed var(--c-line); margin: 32px 0; }
+  .kbd {
+    font-family: var(--font-mono); font-size: 11px;
+    background: var(--c-bg-raised-2);
+    border: 1px solid var(--c-line-strong);
+    padding: 2px 6px; border-radius: 6px; color: var(--c-fg-secondary);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="mast-kicker">design system · v0.1 · апрель 2026</div>
+    <h1 class="mast-title">Только <em>нужное.</em><br>Только функциональное.</h1>
+    <p class="mast-sub">
+      Основа для онлайн-кинотеатра нового поколения. Тёмная тема в тёплых тонах —
+      какао, карамель, медь. Формы мягкие и дружелюбные, без тропов. Всё, что
+      здесь определено, переиспользуется дальше без исключений.
+    </p>
+    <div class="mast-meta">
+      <div>палитра · <b>28 токенов</b></div>
+      <div>шрифты · <b>3</b></div>
+      <div>компоненты · <b>12 групп</b></div>
+      <div>радиусы · <b>squircle</b></div>
+    </div>
+  </header>
+
+  <!-- LOGO -->
+  <section class="block">
+    <div class="block-head"><h2>Логотип</h2><div class="num">01 · brand</div></div>
+
+    <div class="grid g-3">
+      <div class="logo-tile bg-void">
+        <div class="logo lg"><span class="mark"></span><span class="word">Mika<span class="dot"> </span>Watch</span></div>
+        <div class="label">primary · on void</div>
+      </div>
+      <div class="logo-tile bg-base">
+        <div class="logo lg"><span class="mark"></span><span class="word">Mika<span class="dot"> </span>Watch</span></div>
+        <div class="label">primary · on base</div>
+      </div>
+      <div class="logo-tile bg-cream logo-inv">
+        <div class="logo lg"><span class="mark"></span><span class="word">Mika<span class="dot"> </span>Watch</span></div>
+        <div class="label">inverse · on cream</div>
+      </div>
+      <div class="logo-tile bg-amber">
+        <div class="logo lg logo-mono"><span class="mark"></span><span class="word">Mika<span class="dot"> </span>Watch</span></div>
+        <div class="label">mono · on amber</div>
+      </div>
+      <div class="logo-tile bg-cocoa-grid">
+        <div style="display:flex; gap:28px; align-items:center;">
+          <div class="logo sm"><span class="mark"></span><span class="word">Mika<span class="dot"> </span>Watch</span></div>
+          <div class="logo"><span class="mark"></span><span class="word">Mika<span class="dot"> </span>Watch</span></div>
+          <div class="logo lg"><span class="mark"></span><span class="word">Mika<span class="dot"> </span>Watch</span></div>
+        </div>
+        <div class="label">scales · 20 / 28 / 52</div>
+      </div>
+      <div class="logo-tile bg-raised">
+        <div style="display:flex; gap:28px; align-items:center;">
+          <div class="logo lg" style="--mark-only:1;"><span class="mark" style="width:88px;height:88px;border-radius:26px / 30px;"></span></div>
+          <div style="max-width:220px;">
+            <div class="ui-caption" style="margin-bottom:6px;">знак</div>
+            <div class="ui-small" style="color:var(--c-fg-secondary);">
+              Squircle с «вырезанным кадром». Угловая точка — янтарный маркер фокуса.
+              Минимум — 24 px. Clear-space — радиус ¼ знака со всех сторон.
+            </div>
+          </div>
+        </div>
+        <div class="label">mark anatomy</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLOR -->
+  <section class="block">
+    <div class="block-head"><h2>Палитра</h2><div class="num">02 · color</div></div>
+
+    <!-- Surfaces -->
+    <div class="panel panel-lg stack">
+      <div class="ui-caption">surfaces · cocoa warm greys</div>
+      <div class="grid g-6">
+        <div class="swatch"><div class="fill" style="background:var(--c-bg-void);"></div><div class="foot"><span class="name">bg / void</span><span class="hex">#0E0906</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-bg-base);"></div><div class="foot"><span class="name">bg / base</span><span class="hex">#17100B</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-bg-raised);"></div><div class="foot"><span class="name">bg / raised</span><span class="hex">#1F1611</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-bg-raised-2);"></div><div class="foot"><span class="name">bg / raised-2</span><span class="hex">#2A1E17</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-bg-raised-3);"></div><div class="foot"><span class="name">bg / raised-3</span><span class="hex">#362820</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-bg-inverse);"></div><div class="foot"><span class="name">bg / inverse</span><span class="hex">#F7EFE4</span></div></div>
+      </div>
+    </div>
+
+    <div style="height: 16px;"></div>
+
+    <!-- Accent ramp -->
+    <div class="panel panel-lg stack">
+      <div class="row" style="justify-content:space-between;">
+        <div class="ui-caption">accent · copper amber — primary</div>
+        <div class="ui-small" style="color:var(--c-fg-tertiary); font-family:var(--font-mono);">
+          base = <b style="color:var(--c-accent-400);">500</b> · medium saturation, warm temp
+        </div>
+      </div>
+      <div class="ramp">
+        <div class="step" style="background:#FBE9CE; color:#3a2210;">50<br>#FBE9CE</div>
+        <div class="step" style="background:#F6CE97; color:#3a2210;">100<br>#F6CE97</div>
+        <div class="step" style="background:#F0B168; color:#3a2210;">200<br>#F0B168</div>
+        <div class="step" style="background:#E89440; color:#3a2210;">300<br>#E89440</div>
+        <div class="step" style="background:#DE7A22; color:#fff;">400<br>#DE7A22</div>
+        <div class="step" style="background:#C86414; color:#fff;">500<br>#C86414</div>
+        <div class="step" style="background:#A64E0D; color:#fff;">600<br>#A64E0D</div>
+        <div class="step" style="background:#7E3808; color:#fff;">700<br>#7E3808</div>
+      </div>
+    </div>
+
+    <div style="height: 16px;"></div>
+
+    <!-- Caramel + text -->
+    <div class="grid g-2">
+      <div class="panel panel-lg stack">
+        <div class="ui-caption">secondary · caramel</div>
+        <div class="grid g-4">
+          <div class="swatch"><div class="fill" style="background:#EED1A8;"></div><div class="foot"><span class="name">caramel / 100</span><span class="hex">#EED1A8</span></div></div>
+          <div class="swatch"><div class="fill" style="background:#D4A571;"></div><div class="foot"><span class="name">caramel / 300</span><span class="hex">#D4A571</span></div></div>
+          <div class="swatch"><div class="fill" style="background:#B8864A;"></div><div class="foot"><span class="name">caramel / 500</span><span class="hex">#B8864A</span></div></div>
+          <div class="swatch"><div class="fill" style="background:#7E5A2D;"></div><div class="foot"><span class="name">caramel / 700</span><span class="hex">#7E5A2D</span></div></div>
+        </div>
+      </div>
+      <div class="panel panel-lg stack">
+        <div class="ui-caption">text · cream stack</div>
+        <div class="grid g-4">
+          <div class="swatch"><div class="fill" style="background:var(--c-fg-primary);"></div><div class="foot"><span class="name">fg / primary</span><span class="hex">#F7EFE4</span></div></div>
+          <div class="swatch"><div class="fill" style="background:var(--c-fg-secondary);"></div><div class="foot"><span class="name">fg / secondary</span><span class="hex">#C9B6A0</span></div></div>
+          <div class="swatch"><div class="fill" style="background:var(--c-fg-tertiary);"></div><div class="foot"><span class="name">fg / tertiary</span><span class="hex">#8F7A64</span></div></div>
+          <div class="swatch"><div class="fill" style="background:var(--c-fg-muted);"></div><div class="foot"><span class="name">fg / muted</span><span class="hex">#5E4C3E</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height: 16px;"></div>
+
+    <div class="panel panel-lg stack">
+      <div class="ui-caption">semantic · warm always</div>
+      <div class="grid g-4">
+        <div class="swatch"><div class="fill" style="background:var(--c-success);"></div><div class="foot"><span class="name">success · moss</span><span class="hex">#7BA05B</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-warning);"></div><div class="foot"><span class="name">warning · honey</span><span class="hex">#E4B24A</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-danger);"></div><div class="foot"><span class="name">danger · terracotta</span><span class="hex">#D45A3C</span></div></div>
+        <div class="swatch"><div class="fill" style="background:var(--c-info);"></div><div class="foot"><span class="name">info · wheat</span><span class="hex">#C2A878</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TYPE -->
+  <section class="block">
+    <div class="block-head"><h2>Типографика</h2><div class="num">03 · type</div></div>
+    <div class="panel panel-lg">
+      <div class="row" style="gap:48px; margin-bottom: 28px;">
+        <div>
+          <div class="ui-caption">display</div>
+          <div style="font-family:var(--font-display); font-size: 44px; line-height:1; letter-spacing:-0.02em; margin-top: 4px;">Recoleta</div>
+          <div class="ui-small" style="margin-top: 6px;">Заголовки, hero, названия фильмов. Тёплая, мягкая, характерная.</div>
+        </div>
+        <div>
+          <div class="ui-caption">sans</div>
+          <div style="font-family:var(--font-sans); font-weight:600; font-size: 44px; line-height:1; letter-spacing:-0.02em; margin-top: 4px;">General Sans</div>
+          <div class="ui-small" style="margin-top: 6px;">Интерфейс, тело, кнопки, формы. Геометричная, читаемая в малом.</div>
+        </div>
+        <div>
+          <div class="ui-caption">mono</div>
+          <div style="font-family:var(--font-mono); font-size: 38px; line-height:1; letter-spacing:-0.02em; margin-top: 4px;">JetBrains Mono</div>
+          <div class="ui-small" style="margin-top: 6px;">Таймкоды, метаданные, технические подписи.</div>
+        </div>
+      </div>
+
+      <hr class="hr">
+
+      <div class="type-row">
+        <div class="label">hero / display</div>
+        <div class="display-hero">Кино, которое ждёт.</div>
+        <div class="meta">Recoleta 600 · 72 / 75</div>
+      </div>
+      <div class="type-row">
+        <div class="label">h1 / display</div>
+        <div class="display-h1">Продолжить просмотр</div>
+        <div class="meta">Recoleta 600 · 48 / 50</div>
+      </div>
+      <div class="type-row">
+        <div class="label">h2 / display</div>
+        <div class="display-h2">Новинки недели</div>
+        <div class="meta">Recoleta 500 · 36 / 39</div>
+      </div>
+      <div class="type-row">
+        <div class="label">h3 / ui</div>
+        <div class="ui-h3">Персональная подборка для Маши</div>
+        <div class="meta">General Sans 600 · 22 / 28</div>
+      </div>
+      <div class="type-row">
+        <div class="label">h4 / ui</div>
+        <div class="ui-h4">Продолжить с 42 минуты</div>
+        <div class="meta">General Sans 600 · 18 / 23</div>
+      </div>
+      <div class="type-row">
+        <div class="label">body</div>
+        <div class="ui-body" style="max-width:56ch;">Камерный режиссёрский дебют о радиолюбителе из северного городка,
+          который случайно перехватывает сигнал с борта торгового корабля. Тёплый, медленный, очень личный.</div>
+        <div class="meta">General Sans 400 · 15 / 23</div>
+      </div>
+      <div class="type-row">
+        <div class="label">small</div>
+        <div class="ui-small">2024 · Драма · 1 ч 48 мин · возраст 16+</div>
+        <div class="meta">General Sans 400 · 13 / 20</div>
+      </div>
+      <div class="type-row">
+        <div class="label">caption · mono</div>
+        <div class="ui-caption">продолжить · 42:17 из 1:48:00</div>
+        <div class="meta">JetBrains Mono 500 · 11 / 14</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPACING, RADIUS, SHADOW -->
+  <section class="block">
+    <div class="block-head"><h2>Сетка, радиусы, тени</h2><div class="num">04 · space</div></div>
+    <div class="grid g-3">
+      <!-- Spacing -->
+      <div class="panel panel-lg">
+        <div class="ui-caption" style="margin-bottom:16px;">spacing · 4pt</div>
+        <div class="space-row"><div class="k">s-1</div><div class="bar" style="width:4px;"></div><div class="v">4 px</div></div>
+        <div class="space-row"><div class="k">s-2</div><div class="bar" style="width:8px;"></div><div class="v">8 px</div></div>
+        <div class="space-row"><div class="k">s-3</div><div class="bar" style="width:12px;"></div><div class="v">12 px</div></div>
+        <div class="space-row"><div class="k">s-4</div><div class="bar" style="width:16px;"></div><div class="v">16 px</div></div>
+        <div class="space-row"><div class="k">s-5</div><div class="bar" style="width:20px;"></div><div class="v">20 px</div></div>
+        <div class="space-row"><div class="k">s-6</div><div class="bar" style="width:24px;"></div><div class="v">24 px</div></div>
+        <div class="space-row"><div class="k">s-8</div><div class="bar" style="width:32px;"></div><div class="v">32 px</div></div>
+        <div class="space-row"><div class="k">s-10</div><div class="bar" style="width:40px;"></div><div class="v">40 px</div></div>
+        <div class="space-row"><div class="k">s-12</div><div class="bar" style="width:48px;"></div><div class="v">48 px</div></div>
+        <div class="space-row"><div class="k">s-16</div><div class="bar" style="width:64px;"></div><div class="v">64 px</div></div>
+        <div class="space-row"><div class="k">s-20</div><div class="bar" style="width:80px;"></div><div class="v">80 px</div></div>
+      </div>
+
+      <!-- Radii -->
+      <div class="panel panel-lg">
+        <div class="ui-caption" style="margin-bottom:16px;">radii · squircle-first</div>
+        <div class="grid g-3" style="gap:12px;">
+          <div class="radius-tile" style="border-radius:6px;">xs · 6</div>
+          <div class="radius-tile" style="border-radius:10px;">sm · 10</div>
+          <div class="radius-tile" style="border-radius:14px;">md · 14</div>
+          <div class="radius-tile" style="border-radius:20px;">lg · 20</div>
+          <div class="radius-tile" style="border-radius:28px;">xl · 28</div>
+          <div class="radius-tile" style="border-radius:40px;">2xl · 40</div>
+          <div class="radius-tile" style="border-radius:18px / 22px;">squircle-sm</div>
+          <div class="radius-tile" style="border-radius:28px / 34px;">squircle-md</div>
+          <div class="radius-tile" style="border-radius:999px;">pill · ∞</div>
+        </div>
+      </div>
+
+      <!-- Shadow -->
+      <div class="panel panel-lg">
+        <div class="ui-caption" style="margin-bottom:16px;">elevation · warm</div>
+        <div class="grid g-2" style="gap:16px;">
+          <div class="shadow-tile" style="box-shadow:var(--sh-xs);">xs · сноска</div>
+          <div class="shadow-tile" style="box-shadow:var(--sh-sm);">sm · карточка</div>
+          <div class="shadow-tile" style="box-shadow:var(--sh-md);">md · подъём</div>
+          <div class="shadow-tile" style="box-shadow:var(--sh-lg);">lg · модал</div>
+          <div class="shadow-tile" style="box-shadow:var(--sh-xl);">xl · hero</div>
+          <div class="shadow-tile" style="box-shadow:var(--sh-glow);">focus · glow</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ICONS -->
+  <section class="block">
+    <div class="block-head"><h2>Иконки</h2><div class="num">05 · icons — 24 × 24 · stroke 2.2 · round caps</div></div>
+    <div class="panel panel-lg">
+      <div class="icons-grid">
+        <div class="ic" data-n="play"><cm-icon name="play"></cm-icon></div>
+        <div class="ic" data-n="pause"><cm-icon name="pause"></cm-icon></div>
+        <div class="ic" data-n="stop"><cm-icon name="stop"></cm-icon></div>
+        <div class="ic" data-n="prev"><cm-icon name="prev"></cm-icon></div>
+        <div class="ic" data-n="next"><cm-icon name="next"></cm-icon></div>
+        <div class="ic" data-n="skipback"><cm-icon name="skipback"></cm-icon></div>
+        <div class="ic" data-n="skipfwd"><cm-icon name="skipfwd"></cm-icon></div>
+        <div class="ic" data-n="volume"><cm-icon name="volume"></cm-icon></div>
+        <div class="ic" data-n="mute"><cm-icon name="mute"></cm-icon></div>
+        <div class="ic" data-n="caption"><cm-icon name="caption"></cm-icon></div>
+        <div class="ic" data-n="fullscreen"><cm-icon name="fullscreen"></cm-icon></div>
+        <div class="ic" data-n="settings"><cm-icon name="settings"></cm-icon></div>
+
+        <div class="ic" data-n="search"><cm-icon name="search"></cm-icon></div>
+        <div class="ic" data-n="home"><cm-icon name="home"></cm-icon></div>
+        <div class="ic" data-n="user"><cm-icon name="user"></cm-icon></div>
+        <div class="ic" data-n="tv"><cm-icon name="tv"></cm-icon></div>
+        <div class="ic" data-n="qr"><cm-icon name="qr"></cm-icon></div>
+        <div class="ic" data-n="heart"><cm-icon name="heart"></cm-icon></div>
+        <div class="ic" data-n="bookmark"><cm-icon name="bookmark"></cm-icon></div>
+        <div class="ic" data-n="plus"><cm-icon name="plus"></cm-icon></div>
+        <div class="ic" data-n="check"><cm-icon name="check"></cm-icon></div>
+        <div class="ic" data-n="close"><cm-icon name="close"></cm-icon></div>
+        <div class="ic" data-n="star"><cm-icon name="star"></cm-icon></div>
+        <div class="ic" data-n="download"><cm-icon name="download"></cm-icon></div>
+
+        <div class="ic" data-n="filter"><cm-icon name="filter"></cm-icon></div>
+        <div class="ic" data-n="grid"><cm-icon name="grid"></cm-icon></div>
+        <div class="ic" data-n="more"><cm-icon name="more"></cm-icon></div>
+        <div class="ic" data-n="eye"><cm-icon name="eye"></cm-icon></div>
+        <div class="ic" data-n="eyeoff"><cm-icon name="eyeoff"></cm-icon></div>
+        <div class="ic" data-n="arrowL"><cm-icon name="arrowL"></cm-icon></div>
+        <div class="ic" data-n="arrowR"><cm-icon name="arrowR"></cm-icon></div>
+        <div class="ic" data-n="chevronD"><cm-icon name="chevronD"></cm-icon></div>
+        <div class="ic" data-n="chevronR"><cm-icon name="chevronR"></cm-icon></div>
+        <div class="ic" data-n="clock"><cm-icon name="clock"></cm-icon></div>
+        <div class="ic" data-n="sparkle"><cm-icon name="sparkle"></cm-icon></div>
+        <div class="ic" data-n="popcorn"><cm-icon name="popcorn"></cm-icon></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUTTONS -->
+  <section class="block">
+    <div class="block-head"><h2>Кнопки</h2><div class="num">06 · components</div></div>
+    <div class="panel panel-lg stack">
+      <div class="ui-caption">primary · secondary · ghost · quiet · danger</div>
+      <div class="btn-row">
+        <button class="btn btn-primary"><cm-icon name="play" size="18"></cm-icon>Смотреть</button>
+        <button class="btn btn-secondary"><cm-icon name="plus" size="18"></cm-icon>В избранное</button>
+        <button class="btn btn-ghost"><cm-icon name="bookmark" size="18"></cm-icon>В список</button>
+        <button class="btn btn-quiet"><cm-icon name="more" size="18"></cm-icon>Ещё</button>
+        <button class="btn btn-danger"><cm-icon name="close" size="18"></cm-icon>Отменить</button>
+      </div>
+
+      <div class="ui-caption">sizes</div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-sm">Маленькая</button>
+        <button class="btn btn-primary">По умолчанию</button>
+        <button class="btn btn-primary btn-lg"><cm-icon name="play"></cm-icon>Продолжить · 42:17</button>
+      </div>
+
+      <div class="ui-caption">icon / round</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary btn-icon"><cm-icon name="search"></cm-icon></button>
+        <button class="btn btn-secondary btn-icon round"><cm-icon name="heart"></cm-icon></button>
+        <button class="btn btn-ghost btn-icon"><cm-icon name="settings"></cm-icon></button>
+        <button class="btn btn-primary btn-icon round"><cm-icon name="play"></cm-icon></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMS -->
+  <section class="block">
+    <div class="block-head"><h2>Формы</h2><div class="num">07 · inputs</div></div>
+    <div class="grid g-3">
+      <div class="panel panel-lg stack">
+        <div class="ui-caption">text inputs</div>
+        <div class="field">
+          <label>E-mail</label>
+          <input class="input" type="email" placeholder="вы@пример.ру" value="masha@mikawatch.ru">
+          <span class="hint">Используется для входа и напоминаний о продолжении.</span>
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input class="input" type="password" placeholder="••••••••">
+        </div>
+        <div class="field">
+          <label>Поиск</label>
+          <input class="input" placeholder="Название, жанр, режиссёр…">
+        </div>
+        <div class="field">
+          <label>Ошибка</label>
+          <input class="input error" value="короткий">
+          <span class="hint error">Минимум 8 символов, хотя бы один не-буква.</span>
+        </div>
+      </div>
+
+      <div class="panel panel-lg stack">
+        <div class="ui-caption">checkbox · toggle</div>
+        <label class="checkbox">
+          <input type="checkbox" checked>
+          <span class="box"></span>
+          <span>Запомнить это устройство</span>
+        </label>
+        <label class="checkbox">
+          <input type="checkbox">
+          <span class="box"></span>
+          <span>Получать анонсы по почте</span>
+        </label>
+
+        <div style="height:12px"></div>
+        <div class="ui-caption">toggles</div>
+        <div class="row">
+          <div class="toggle on"></div>
+          <div class="ui-small">Автопереход к следующему эпизоду</div>
+        </div>
+        <div class="row">
+          <div class="toggle"></div>
+          <div class="ui-small">Фоновое воспроизведение</div>
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="ui-caption">keyboard</div>
+        <div class="row">
+          <span class="kbd">Space</span><span class="ui-small">пауза</span>
+          <span class="kbd">←</span><span class="kbd">→</span><span class="ui-small">± 10 с</span>
+          <span class="kbd">F</span><span class="ui-small">полный экран</span>
+        </div>
+      </div>
+
+      <div class="panel panel-lg stack">
+        <div class="ui-caption">OTP / код со смарт-ТВ</div>
+        <div class="row" style="gap:8px;">
+          <input class="input" value="7" style="width:54px; text-align:center; font-family:var(--font-mono); font-size:22px; padding: 14px 0;">
+          <input class="input" value="A" style="width:54px; text-align:center; font-family:var(--font-mono); font-size:22px; padding: 14px 0;">
+          <input class="input" value="Q" style="width:54px; text-align:center; font-family:var(--font-mono); font-size:22px; padding: 14px 0;">
+          <input class="input" value="3" style="width:54px; text-align:center; font-family:var(--font-mono); font-size:22px; padding: 14px 0;">
+          <span style="font-family:var(--font-mono); color:var(--c-fg-tertiary);">–</span>
+          <input class="input" placeholder="K" style="width:54px; text-align:center; font-family:var(--font-mono); font-size:22px; padding: 14px 0;">
+          <input class="input" placeholder="·" style="width:54px; text-align:center; font-family:var(--font-mono); font-size:22px; padding: 14px 0;">
+        </div>
+        <span class="hint">Код показан на экране вашего телевизора в разделе «Подключение».</span>
+
+        <div style="height:12px"></div>
+        <div class="ui-caption">segmented</div>
+        <div style="display:inline-flex; background:var(--c-bg-raised-2); padding:4px; border-radius:999px; border:1px solid var(--c-line);">
+          <button class="btn btn-sm" style="background:var(--c-bg-raised-3); color:var(--c-fg-primary); box-shadow:inset 0 0 0 1px var(--c-line-strong);">Фильмы</button>
+          <button class="btn btn-sm btn-quiet">Сериалы</button>
+          <button class="btn btn-sm btn-quiet">Мульт</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDS & BADGES -->
+  <section class="block">
+    <div class="block-head"><h2>Карточки и бейджи</h2><div class="num">08 · content</div></div>
+
+    <div class="grid g-4">
+      <div class="card-film">
+        <div class="poster">
+          <div class="ph"></div>
+          <div class="gradient"></div>
+          <div class="tag"><span>★</span> выбор редакции</div>
+          <div class="agei">16+</div>
+          <div class="title">Радиомолчание</div>
+          <div class="progress"><i style="width:38%"></i></div>
+        </div>
+        <div class="sub">2024 · драма · 1 ч 48 мин</div>
+      </div>
+      <div class="card-film">
+        <div class="poster">
+          <div class="ph" style="background: repeating-linear-gradient(135deg, rgba(247,232,210,.04) 0 10px, transparent 10px 22px), linear-gradient(160deg,#8A3A2A,#2A1E17);"></div>
+          <div class="gradient"></div>
+          <div class="tag"><span>●</span> новинка</div>
+          <div class="agei">18+</div>
+          <div class="title">Каменный сад</div>
+        </div>
+        <div class="sub">2026 · триллер · 2 ч 04 мин</div>
+      </div>
+      <div class="card-film">
+        <div class="poster">
+          <div class="ph" style="background: repeating-linear-gradient(135deg, rgba(247,232,210,.04) 0 10px, transparent 10px 22px), linear-gradient(160deg,#C46B88,#2A1E17);"></div>
+          <div class="gradient"></div>
+          <div class="tag">anime</div>
+          <div class="agei">12+</div>
+          <div class="title">Лунная станция</div>
+        </div>
+        <div class="sub">2025 · аниме · сериал</div>
+      </div>
+      <div class="card-film">
+        <div class="poster">
+          <div class="ph" style="background: repeating-linear-gradient(135deg, rgba(247,232,210,.04) 0 10px, transparent 10px 22px), linear-gradient(160deg,#D8A85A,#2A1E17);"></div>
+          <div class="gradient"></div>
+          <div class="tag">семейное</div>
+          <div class="agei">0+</div>
+          <div class="title">Маленький огонёк</div>
+        </div>
+        <div class="sub">2024 · мульт · 1 ч 22 мин</div>
+      </div>
+    </div>
+
+    <div style="height: 20px;"></div>
+
+    <div class="panel panel-lg stack">
+      <div class="ui-caption">badges · ratings · tags</div>
+      <div class="badges">
+        <span class="badge solid">Смотреть сейчас</span>
+        <span class="badge new dot">Новинка</span>
+        <span class="badge hd">4K · HDR</span>
+        <span class="badge hd">Dolby Atmos</span>
+        <span class="badge age">16+</span>
+        <span class="badge age">18+</span>
+        <span class="badge genre">Драма</span>
+        <span class="badge genre">Триллер</span>
+        <span class="badge genre">Артхаус</span>
+        <span class="rating"><cm-icon name="star" size="13"></cm-icon> 8.4</span>
+        <span class="rating" style="background:rgba(123,160,91,.14); color:var(--c-success); border-color:rgba(123,160,91,.3);">
+          <cm-icon name="sparkle" size="13"></cm-icon> рекомендовано
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYER -->
+  <section class="block">
+    <div class="block-head"><h2>Плеер</h2><div class="num">09 · player controls</div></div>
+    <div class="player">
+      <div class="hud-top">
+        <div>Mika Watch</div>
+        <div>эпизод 3 · 8 · «тёплый свет»</div>
+      </div>
+      <div class="hud-sub">сейчас играет</div>
+      <div class="hud-title">Радиомолчание</div>
+      <div class="bar"><i></i></div>
+      <div class="time">
+        <span>42:17</span>
+        <span>осталось 1:05:43</span>
+      </div>
+      <div class="ctrl">
+        <div class="pbtn"><cm-icon name="skipback" size="20"></cm-icon></div>
+        <div class="pbtn big"><cm-icon name="pause" size="24"></cm-icon></div>
+        <div class="pbtn"><cm-icon name="skipfwd" size="20"></cm-icon></div>
+        <div class="right">
+          <div class="pbtn"><cm-icon name="volume" size="20"></cm-icon></div>
+          <div class="pbtn"><cm-icon name="caption" size="20"></cm-icon></div>
+          <div class="pbtn"><cm-icon name="settings" size="20"></cm-icon></div>
+          <div class="pbtn"><cm-icon name="fullscreen" size="20"></cm-icon></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATES -->
+  <section class="block">
+    <div class="block-head"><h2>Состояния</h2><div class="num">10 · empty · loading · error · toast</div></div>
+    <div class="grid g-4">
+      <div class="state">
+        <div class="ic"><cm-icon name="bookmark"></cm-icon></div>
+        <h4>Пока пусто</h4>
+        <p>Добавляйте фильмы в «В список» — они будут ждать вас здесь.</p>
+        <button class="btn btn-primary btn-sm">К подборкам</button>
+      </div>
+      <div class="state" style="border-style:solid; border-color: var(--c-line);">
+        <div class="ic" style="color: var(--c-fg-secondary);"><cm-icon name="clock"></cm-icon></div>
+        <h4>Загружаем</h4>
+        <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+          <div class="skeleton" style="height:10px; width: 70%;"></div>
+          <div class="skeleton" style="height:10px; width: 92%;"></div>
+          <div class="skeleton" style="height:10px; width: 48%;"></div>
+        </div>
+      </div>
+      <div class="state" style="border-color: rgba(212,90,60,0.4);">
+        <div class="ic" style="color: var(--c-danger); background: rgba(212,90,60,0.10); box-shadow: inset 0 0 0 1px rgba(212,90,60,0.3);">
+          <cm-icon name="close"></cm-icon>
+        </div>
+        <h4>Не вышло загрузить</h4>
+        <p>Проверьте подключение — попробуем ещё раз?</p>
+        <button class="btn btn-secondary btn-sm"><cm-icon name="arrowR" size="16"></cm-icon>Повторить</button>
+      </div>
+      <div class="state" style="justify-content: center;">
+        <div class="toast">
+          <span class="dot"></span>
+          <span>Добавлено в «Продолжить»</span>
+          <span class="kbd" style="margin-left:8px;">⌘Z отменить</span>
+        </div>
+        <div class="toast" style="background: rgba(212,90,60,0.10); border-color: rgba(212,90,60,0.3);">
+          <span class="dot" style="background: var(--c-danger);"></span>
+          <span>Сессия истекла — войдите снова</span>
+        </div>
+        <div class="toast" style="background: rgba(228,178,74,0.10); border-color: rgba(228,178,74,0.3);">
+          <span class="dot" style="background: var(--c-warning);"></span>
+          <span>Сохраняем вашу позицию…</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MIKA -->
+  <section class="block">
+    <div class="block-head"><h2>Мика — маскот</h2><div class="num">11 · character</div></div>
+
+    <div class="panel panel-lg" style="background: radial-gradient(80% 140% at 20% 0%, rgba(222,122,34,0.14), transparent 60%), var(--c-bg-raised);">
+      <div class="row" style="gap:48px; align-items: flex-end;">
+        <div class="mika" data-state="idle" data-size="xl"></div>
+        <div style="max-width: 48ch;">
+          <div class="ui-caption">кто это</div>
+          <div style="font-family:var(--font-display); font-weight:600; font-size: 44px; letter-spacing:-0.02em; line-height:1.05; margin: 8px 0 14px;">
+            Мика — хранитель кинозала.
+          </div>
+          <div class="ui-body" style="color: var(--c-fg-secondary);">
+            Медный squircle-зверёк с глазами-кадрами и карамельным хвостом.
+            Живёт в углу интерфейса, дышит, мигает, качает хвостом и выходит
+            с рекомендацией, когда у него есть что сказать. Никогда не мешает,
+            но всегда рядом.
+          </div>
+          <div class="row" style="margin-top: 20px; gap: 28px; font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary); letter-spacing: var(--tracking-caps); text-transform: uppercase;">
+            <div>тон · <b style="color: var(--c-accent-300);">тёплый</b></div>
+            <div>голос · <b style="color: var(--c-fg-primary);">дружелюбный на "вы"</b></div>
+            <div>роль · <b style="color: var(--c-fg-primary);">куратор</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height: 20px;"></div>
+
+    <div class="panel panel-lg">
+      <div class="ui-caption" style="margin-bottom: 24px;">состояния · каждое — анимировано</div>
+      <div class="grid" style="grid-template-columns: repeat(6, 1fr); gap: 16px;">
+        <div style="text-align:center;">
+          <div style="aspect-ratio: 1; display:grid; place-items:center; background: var(--c-bg-raised-2); border-radius: var(--r-xl); border: 1px solid var(--c-line);">
+            <div class="mika" data-state="idle" data-size="md"></div>
+          </div>
+          <div class="ui-small" style="margin-top: 10px; font-weight: 600;">idle</div>
+          <div class="ui-caption" style="margin-top: 2px;">дышит · мигает</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="aspect-ratio: 1; display:grid; place-items:center; background: var(--c-bg-raised-2); border-radius: var(--r-xl); border: 1px solid var(--c-line);">
+            <div class="mika" data-state="wave" data-size="md"></div>
+          </div>
+          <div class="ui-small" style="margin-top: 10px; font-weight: 600;">wave</div>
+          <div class="ui-caption" style="margin-top: 2px;">приветствует</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="aspect-ratio: 1; display:grid; place-items:center; background: var(--c-bg-raised-2); border-radius: var(--r-xl); border: 1px solid var(--c-line);">
+            <div class="mika" data-state="excited" data-size="md"></div>
+          </div>
+          <div class="ui-small" style="margin-top: 10px; font-weight: 600;">excited</div>
+          <div class="ui-caption" style="margin-top: 2px;">прыгает от радости</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="aspect-ratio: 1; display:grid; place-items:center; background: var(--c-bg-raised-2); border-radius: var(--r-xl); border: 1px solid var(--c-line);">
+            <div class="mika" data-state="eating" data-size="md"></div>
+          </div>
+          <div class="ui-small" style="margin-top: 10px; font-weight: 600;">eating</div>
+          <div class="ui-caption" style="margin-top: 2px;">попкорн · загрузка</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="aspect-ratio: 1; display:grid; place-items:center; background: var(--c-bg-raised-2); border-radius: var(--r-xl); border: 1px solid var(--c-line);">
+            <div class="mika" data-state="watching" data-size="md"></div>
+          </div>
+          <div class="ui-small" style="margin-top: 10px; font-weight: 600;">watching</div>
+          <div class="ui-caption" style="margin-top: 2px;">катушка крутится</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="aspect-ratio: 1; display:grid; place-items:center; background: var(--c-bg-raised-2); border-radius: var(--r-xl); border: 1px solid var(--c-line);">
+            <div class="mika" data-state="sleeping" data-size="md"></div>
+          </div>
+          <div class="ui-small" style="margin-top: 10px; font-weight: 600;">sleeping</div>
+          <div class="ui-caption" style="margin-top: 2px;">idle дольше 3 мин.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height: 20px;"></div>
+
+    <div class="grid g-2">
+      <div class="panel panel-lg" style="background: linear-gradient(160deg, #241812 0%, #17100B 100%); position: relative; overflow: hidden;">
+        <div class="ui-caption" style="margin-bottom: 24px;">речевой пузырь · рекомендация</div>
+        <div style="display:flex; align-items:flex-end; gap: 16px; justify-content: flex-end;">
+          <div class="mika-bubble">
+            <span class="kicker">мика рекомендует</span>
+            <div>Вам нравятся медленные драмы. Попробуйте «Радиомолчание» — для него как раз подходящий вечер.</div>
+          </div>
+          <div class="mika" data-state="wave" data-size="lg"></div>
+        </div>
+      </div>
+      <div class="panel panel-lg" style="background: linear-gradient(160deg, #241812 0%, #17100B 100%);">
+        <div class="ui-caption" style="margin-bottom: 24px;">загрузка · мика ест попкорн</div>
+        <div style="display:flex; align-items:flex-end; gap: 16px;">
+          <div class="mika" data-state="eating" data-size="lg"></div>
+          <div class="mika-bubble" style="background: var(--c-bg-raised-2);">
+            <span class="kicker">подождём</span>
+            <div>Готовим подборку — это займёт пару секунд…</div>
+            <div class="skeleton" style="height:8px; width: 70%; margin-top: 10px;"></div>
+            <div class="skeleton" style="height:8px; width: 40%; margin-top: 6px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height: 20px;"></div>
+
+    <div class="panel panel-lg stack">
+      <div class="ui-caption">правила</div>
+      <div class="grid g-3">
+        <div>
+          <div class="ui-h4" style="margin-bottom: 6px;">Редко, но по делу</div>
+          <div class="ui-body" style="color: var(--c-fg-secondary);">Мика появляется раз в сессию и когда системе есть что подсказать. Не в каждом экране.</div>
+        </div>
+        <div>
+          <div class="ui-h4" style="margin-bottom: 6px;">Без слов о себе</div>
+          <div class="ui-body" style="color: var(--c-fg-secondary);">Мика не говорит «привет, я Мика». Он сразу к делу: фильм, подборка, подсказка.</div>
+        </div>
+        <div>
+          <div class="ui-h4" style="margin-bottom: 6px;">Всегда можно прогнать</div>
+          <div class="ui-body" style="color: var(--c-fg-secondary);">В настройках — переключатель «Скрыть Мику». Мы уважаем ваше время.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRINCIPLES -->
+  <section class="block">
+    <div class="block-head"><h2>Принципы</h2><div class="num">12 · manifesto</div></div>
+    <div class="panel panel-lg stack">
+      <div style="font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height:1.15; letter-spacing:-0.02em; max-width: 72ch;">
+        Мы не решаем задачу «качество или скорость». Только качество.
+        Каждый элемент отвечает за то, чтобы кино началось быстрее.
+        Всё остальное — мешает.
+      </div>
+      <div class="grid g-3" style="margin-top: 8px;">
+        <div>
+          <div class="ui-caption">нужное</div>
+          <div class="ui-body" style="color: var(--c-fg-secondary); margin-top: 8px;">
+            Каждый экран отвечает на один вопрос. Если второй вопрос тоже важен — это другой экран.
+          </div>
+        </div>
+        <div>
+          <div class="ui-caption">тепло</div>
+          <div class="ui-body" style="color: var(--c-fg-secondary); margin-top: 8px;">
+            Никогда серое. Никогда холодное. Наш интерфейс — это тёплая гостиная, а не панель управления.
+          </div>
+        </div>
+        <div>
+          <div class="ui-caption">нативность</div>
+          <div class="ui-body" style="color: var(--c-fg-secondary); margin-top: 8px;">
+            Жесты, клавиатура, фокус, озвучка — работают одинаково хорошо. Пульт, трекпад, клавиатура — всё равнозначно.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

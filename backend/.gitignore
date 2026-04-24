@@ -1,0 +1,36 @@
+# Binaries
+bin/
+*.exe
+*.out
+
+# Go
+vendor/
+*.test
+coverage.out
+tmp/
+
+# Node
+node_modules/
+dist/
+.turbo/
+
+# Env
+.env
+.env.local
+*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+
+# Docker / infra volumes
+infra/data/
+
+# Secrets
+secrets/
+*.pem
+*.key

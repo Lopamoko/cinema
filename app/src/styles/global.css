@@ -1,0 +1,70 @@
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+@import './tokens.css';
+@import './responsive.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--c-bg-base);
+  color: var(--c-fg-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'ss01', 'cv11';
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+img, svg { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; }
+
+/* Scrollbar — warm, thin */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(247, 232, 210, 0.08);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(247, 232, 210, 0.16); }
+
+/* Selection */
+::selection {
+  background: rgba(232, 148, 64, 0.35);
+  color: var(--c-fg-primary);
+}
+
+/* Focus rings — essential for TV D-pad navigation */
+:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(232, 148, 64, 0.65), 0 0 0 6px rgba(14, 9, 6, 0.9);
+  border-radius: inherit;
+}
+
+/* TV-specific focus — bigger ring */
+:root[data-platform="tv"] :focus-visible {
+  box-shadow: 0 0 0 4px var(--c-accent-300), 0 0 0 8px rgba(14, 9, 6, 0.95);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

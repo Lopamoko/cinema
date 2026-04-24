@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mika Watch — страница фильма/сериала</title>
+<meta name="viewport" content="width=1440, initial-scale=1">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system/tokens.css">
+<script src="design-system/icons.js" defer></script>
+<script src="design-system/mika.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--c-bg-base); color: var(--c-fg-primary);
+    font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; border: 0; cursor: pointer; background: none; color: inherit; }
+
+  /* ============ TYPE TOGGLE (demo bar, bottom) ============ */
+  .demo-bar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 5000; display: inline-flex; gap: 4px; padding: 5px;
+    background: rgba(14,9,6,0.88); backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .demo-bar button {
+    padding: 8px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 500;
+    color: var(--c-fg-secondary);
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .demo-bar button.active {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .demo-bar .sep { width: 1px; background: var(--c-line); margin: 5px 3px; }
+  .demo-bar .tip {
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-fg-tertiary); padding: 0 10px;
+    display: flex; align-items: center;
+  }
+
+  /* ============ BACK BAR ============ */
+  .topbar {
+    position: fixed; top: 20px; left: 20px; z-index: 100;
+    display: flex; gap: 10px; align-items: center;
+    animation: fade-down 0.5s 0.2s var(--ease-out) both;
+  }
+  @keyframes fade-down { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px 10px 12px; border-radius: 999px;
+    background: rgba(14,9,6,0.65); backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--c-line-strong);
+    color: var(--c-fg-primary); font-size: 13px; font-weight: 500;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .back-btn:hover { background: rgba(14,9,6,0.85); transform: translateX(-2px); }
+
+  .topbar .logo-mini {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(14,9,6,0.55); backdrop-filter: blur(14px);
+    border: 1px solid var(--c-line);
+    font-family: var(--font-display); font-size: 14px; font-weight: 600;
+    color: var(--c-fg-secondary); letter-spacing: -0.02em;
+  }
+  .topbar .logo-mini .m {
+    width: 20px; height: 20px; border-radius: 7px;
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    position: relative;
+  }
+  .topbar .logo-mini .m::before {
+    content: ''; position: absolute; inset: 4px;
+    border-radius: 3px; background: var(--c-bg-void);
+  }
+  .topbar .logo-mini .m::after {
+    content: ''; position: absolute; right: 3px; bottom: 3px;
+    width: 3px; height: 3px; border-radius: 50%; background: var(--c-accent-100);
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 860px;
+    padding-top: 100px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* Trailer bg placeholder — rich radial + grain + parallax feel */
+  .hero-bg {
+    position: absolute; inset: 0; z-index: -2;
+    background:
+      radial-gradient(80% 60% at 65% 30%, rgba(222,122,34,0.38), transparent 60%),
+      radial-gradient(45% 70% at 10% 90%, rgba(196,107,136,0.24), transparent 60%),
+      radial-gradient(60% 50% at 40% 70%, rgba(138,58,42,0.35), transparent 55%),
+      linear-gradient(160deg, #3a2a1e 0%, #1f1611 55%, #0E0906 100%);
+    animation: hero-breathe 14s ease-in-out infinite;
+  }
+  @keyframes hero-breathe {
+    0%,100% { transform: scale(1.02); }
+    50%     { transform: scale(1.06); }
+  }
+  .hero-bg::before {
+    /* a silhouetted horizon — placeholder trailer still */
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 80% 22%, rgba(246,206,151,0.95) 0 44px, rgba(246,206,151,0) 46px),
+      radial-gradient(ellipse 60% 40% at 65% 78%, #2a1d14 0%, transparent 62%),
+      radial-gradient(ellipse 40% 30% at 30% 90%, #1f1611 0%, transparent 60%),
+      radial-gradient(ellipse 80% 40% at 100% 95%, #362820 0%, transparent 60%);
+    opacity: 0.85;
+    filter: blur(0.5px);
+  }
+  .hero-bg::after {
+    /* grain */
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(247,232,210,0.06) 1px, transparent 1px);
+    background-size: 4px 4px;
+    opacity: 0.4; mix-blend-mode: overlay;
+  }
+
+  /* Trailer controls — top right */
+  .trailer-ctrl {
+    position: absolute; top: 28px; right: 28px; z-index: 5;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .trailer-ctrl .t-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px 8px 10px; border-radius: 999px;
+    background: rgba(14,9,6,0.65); backdrop-filter: blur(12px);
+    border: 1px solid var(--c-line-strong);
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-secondary); letter-spacing: 0.06em;
+  }
+  .trailer-ctrl .t-chip .live {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--c-danger);
+    animation: live-pulse 1.6s infinite;
+  }
+  @keyframes live-pulse { 0%,100%{opacity:0.4;} 50%{opacity:1;} }
+  .trailer-ctrl .t-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(14,9,6,0.65); backdrop-filter: blur(12px);
+    border: 1px solid var(--c-line-strong);
+    display: grid; place-items: center;
+    color: var(--c-fg-secondary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .trailer-ctrl .t-btn:hover { color: var(--c-fg-primary); background: rgba(14,9,6,0.85); }
+
+  /* Curtain gradient to connect hero → body */
+  .hero::before {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60%;
+    background: linear-gradient(180deg, transparent 0%, rgba(14,9,6,0.5) 45%, var(--c-bg-base) 100%);
+    pointer-events: none; z-index: 1;
+  }
+
+  /* Dust motes */
+  .dust {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .dust i {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: var(--c-accent-100); opacity: 0.45;
+    animation: dust-float 22s linear infinite;
+    filter: blur(0.5px);
+  }
+  @keyframes dust-float {
+    0%   { transform: translate(0, 100vh) scale(0.4); opacity: 0; }
+    10%  { opacity: 0.5; }
+    90%  { opacity: 0.5; }
+    100% { transform: translate(40px, -100px) scale(1); opacity: 0; }
+  }
+
+  /* Hero layout */
+  .hero-inner {
+    position: relative; z-index: 2;
+    max-width: 1280px; margin: 0 auto;
+    padding: 120px 40px 40px;
+    display: grid; grid-template-columns: 340px 1fr; gap: 56px;
+    align-items: end;
+  }
+
+  /* Poster — THIS is the shared element */
+  .poster-shared {
+    position: relative;
+    aspect-ratio: 2/3; border-radius: 22px;
+    background: linear-gradient(160deg, #8A3A2A 0%, #4a2418 70%, #17100B 100%);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(247,232,210,0.08),
+                inset 0 1px 0 rgba(247,232,210,0.1);
+    overflow: hidden;
+    transform-origin: center;
+    animation: poster-in 0.8s var(--ease-bounce) both;
+  }
+  @keyframes poster-in {
+    0%   { opacity: 0; transform: translateY(60px) scale(0.7) rotate(-3deg); }
+    60%  { opacity: 1; transform: translateY(-6px) scale(1.02) rotate(0.5deg); }
+    100% { transform: translateY(0) scale(1) rotate(0); }
+  }
+  .poster-shared::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(247,232,210,0.05) 0 10px, transparent 10px 22px);
+  }
+  .poster-shared::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(14,9,6,0.85) 0%, rgba(14,9,6,0.1) 40%, transparent 65%);
+  }
+  .poster-shared .p-title {
+    position: absolute; left: 22px; right: 22px; bottom: 22px;
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 32px; line-height: 1; letter-spacing: -0.02em;
+    z-index: 2;
+  }
+  .poster-shared .p-kicker {
+    position: absolute; left: 18px; top: 18px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(14,9,6,0.72); backdrop-filter: blur(6px);
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.1em; color: var(--c-accent-200);
+    text-transform: uppercase;
+    border: 1px solid var(--c-line-strong);
+    z-index: 2;
+  }
+
+  /* Right column */
+  .hero-right { padding-bottom: 20px; animation: fade-up 0.8s 0.2s var(--ease-out) both; }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .h-meta {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 14px 6px 10px;
+    background: rgba(14,9,6,0.55); backdrop-filter: blur(6px);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-accent-200);
+  }
+  .h-meta .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent-400); box-shadow: 0 0 8px var(--c-accent-300); }
+
+  h1.h-title {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 112px; line-height: 0.94; letter-spacing: -0.04em;
+    margin: 18px 0 14px;
+    max-width: 12ch;
+  }
+  h1.h-title .amber { color: var(--c-accent-300); font-style: italic; font-weight: 500; }
+  h1.h-title .series-s {
+    display: block; font-size: 52px; line-height: 0.95; font-style: italic;
+    color: var(--c-fg-secondary); font-weight: 400; margin-top: 4px;
+    font-family: var(--font-display);
+  }
+
+  .h-line {
+    display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+    color: var(--c-fg-secondary);
+    font-family: var(--font-mono); font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .h-line .d { width: 4px; height: 4px; background: var(--c-fg-tertiary); border-radius: 50%; }
+  .h-line b { font-family: var(--font-sans); font-weight: 600; color: var(--c-fg-primary); }
+  .h-line .age {
+    font-family: var(--font-mono); padding: 3px 8px; border-radius: 6px;
+    background: var(--c-bg-raised-2); border: 1px solid var(--c-line); color: var(--c-fg-primary);
+    font-size: 11px;
+  }
+  .h-line .hd-pill {
+    font-family: var(--font-sans); font-weight: 600; font-size: 11px; letter-spacing: 0.12em;
+    color: var(--c-info); padding: 3px 8px;
+    border: 1px solid rgba(196,168,120,0.35); border-radius: 6px;
+  }
+
+  .h-desc {
+    max-width: 56ch; font-size: 17px; line-height: 1.55;
+    color: var(--c-fg-secondary); margin: 0 0 28px;
+  }
+  .h-desc em { font-style: italic; color: var(--c-fg-primary); }
+
+  .h-actions {
+    display: flex; gap: 10px; align-items: center;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 22px; border-radius: 999px;
+    font-weight: 600; font-size: 15px; line-height: 1;
+    transition: transform var(--dur-fast) var(--ease-out),
+                background var(--dur-base) var(--ease-out),
+                box-shadow var(--dur-base) var(--ease-out);
+  }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    padding: 18px 30px; font-size: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28),
+                inset 0 -2px 0 rgba(0,0,0,0.25),
+                0 12px 28px rgba(200,100,20,0.5);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.25),
+                0 18px 38px rgba(200,100,20,0.6);
+  }
+  .btn-primary .mini {
+    font-family: var(--font-mono); font-weight: 500; font-size: 11.5px;
+    opacity: 0.8; padding-left: 8px; border-left: 1px solid rgba(26,15,7,0.25); margin-left: 2px;
+  }
+  .btn-ghost {
+    background: rgba(14,9,6,0.5); backdrop-filter: blur(10px);
+    color: var(--c-fg-primary);
+    box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  }
+  .btn-ghost:hover { background: rgba(14,9,6,0.75); }
+  .btn-icon { width: 54px; height: 54px; padding: 0; justify-content: center; }
+
+  /* Mini resume frame (only if continuing) */
+  .resume-frame {
+    margin-top: 24px;
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 10px 18px 10px 10px;
+    background: rgba(14,9,6,0.6); backdrop-filter: blur(12px);
+    border: 1px solid var(--c-line-strong); border-radius: 22px;
+    max-width: 440px;
+  }
+  .resume-frame .rf-thumb {
+    width: 86px; height: 54px; border-radius: 12px;
+    background: linear-gradient(135deg, #2a1d14, #0E0906);
+    position: relative; flex-shrink: 0; overflow: hidden;
+    border: 1px solid var(--c-line);
+  }
+  .resume-frame .rf-thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(40% 80% at 60% 40%, rgba(222,122,34,0.4), transparent 60%);
+  }
+  .resume-frame .rf-thumb .rfi {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    color: rgba(247,232,210,0.85);
+  }
+  .resume-frame .rf-thumb .rfb {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: rgba(14,9,6,0.6);
+  }
+  .resume-frame .rf-thumb .rfb i {
+    display: block; height: 100%; background: var(--c-accent-400);
+    box-shadow: 0 0 6px var(--c-accent-300);
+  }
+  .resume-frame .rf-txt { display: flex; flex-direction: column; gap: 2px; }
+  .resume-frame .rf-txt .k {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-accent-300);
+  }
+  .resume-frame .rf-txt .v {
+    font-size: 14px; color: var(--c-fg-primary); font-weight: 500;
+  }
+
+  /* ============ BODY LAYOUT ============ */
+  main {
+    position: relative; z-index: 3;
+    max-width: 1280px; margin: 0 auto;
+    padding: 64px 40px 140px;
+    display: grid; grid-template-columns: 1fr 340px; gap: 64px;
+  }
+
+  section.block { margin-bottom: 72px; }
+  section.block:last-child { margin-bottom: 0; }
+
+  .block-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .block-head h2 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 32px; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0;
+    display: inline-flex; align-items: baseline; gap: 14px;
+  }
+  .block-head h2 .tag {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-fg-tertiary); font-weight: 400;
+  }
+  .block-head .action {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--c-fg-secondary); font-size: 13px;
+    padding: 8px 14px; border-radius: 999px;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .block-head .action:hover { color: var(--c-fg-primary); background: var(--c-bg-raised); }
+
+
+  /* ============ MIKA MATCH CARD (left column, first) ============ */
+  .mika-match {
+    position: relative;
+    background: linear-gradient(140deg, rgba(232,148,64,0.14), rgba(196,107,136,0.06) 60%, rgba(14,9,6,0.3));
+    border: 1px solid rgba(232,148,64,0.28);
+    border-radius: 28px;
+    padding: 28px 28px 28px 32px;
+    display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; gap: 24px;
+    align-items: center;
+    overflow: hidden;
+  }
+  .mika-match .mm-txt { min-width: 0; }
+  .mika-match::before {
+    content: ''; position: absolute; top: -40%; right: -10%;
+    width: 60%; height: 180%;
+    background: radial-gradient(circle, rgba(232,148,64,0.15), transparent 60%);
+    pointer-events: none;
+  }
+  .mika-match .mm-mika .mika { --mika-size: 108px; }
+  .mika-match .mm-txt .k {
+    font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-accent-300); margin-bottom: 8px;
+  }
+  .mika-match .mm-txt .q {
+    font-family: var(--font-display); font-weight: 500;
+    font-size: 24px; line-height: 1.22; letter-spacing: -0.015em;
+    color: var(--c-fg-primary);
+  }
+  .mika-match .mm-txt .q em { color: var(--c-accent-200); font-style: normal; font-weight: 600; }
+  .mika-match .mm-txt .sub {
+    display: block;
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid rgba(247,232,210,0.08);
+    color: var(--c-fg-secondary); font-size: 13px; line-height: 1.5;
+  }
+  .mika-match .mm-score {
+    text-align: center;
+    padding: 0 8px; position: relative; z-index: 1;
+  }
+  .mika-match .mm-score .ring {
+    position: relative; width: 92px; height: 92px; margin: 0 auto;
+  }
+  .mika-match .mm-score svg { transform: rotate(-90deg); }
+  .mika-match .mm-score svg circle { fill: none; }
+  .mika-match .mm-score svg .track { stroke: rgba(247,232,210,0.08); stroke-width: 6; }
+  .mika-match .mm-score svg .pct   { stroke: url(#mmGrad); stroke-width: 6; stroke-linecap: round;
+    stroke-dasharray: 263; stroke-dashoffset: 21; /* ~92% */
+    filter: drop-shadow(0 0 8px rgba(232,148,64,0.5));
+  }
+  .mika-match .mm-score .val {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 600; font-size: 30px; letter-spacing: -0.02em;
+  }
+  .mika-match .mm-score .val .sm { font-size: 14px; color: var(--c-fg-tertiary); margin-left: 1px; }
+  .mika-match .mm-score .cap {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-fg-tertiary); margin-top: 8px;
+  }
+
+  /* ============ MOOD SPECTRUM ============ */
+  .mood-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px 48px;
+  }
+  .mood-row {
+    display: grid; grid-template-columns: 110px 1fr auto; gap: 18px; align-items: center;
+  }
+  .mood-row .name {
+    font-size: 14px; color: var(--c-fg-secondary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mood-row .name .ic {
+    width: 22px; height: 22px; border-radius: 8px;
+    background: var(--c-bg-raised); display: grid; place-items: center;
+    color: var(--c-accent-200);
+  }
+  .mood-row .bar {
+    position: relative; height: 6px;
+    background: var(--c-bg-raised-2); border-radius: 999px;
+    overflow: visible;
+  }
+  .mood-row .bar .track-dots {
+    position: absolute; inset: -3px 0; display: flex; justify-content: space-between; align-items: center;
+  }
+  .mood-row .bar .track-dots i {
+    width: 2px; height: 6px; background: rgba(247,232,210,0.08); border-radius: 2px;
+  }
+  .mood-row .bar .dot {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: linear-gradient(180deg, var(--c-accent-300), var(--c-accent-500));
+    box-shadow: 0 0 0 3px rgba(14,9,6,0.8), 0 0 14px var(--c-accent-glow);
+  }
+  .mood-row .bar .fill {
+    position: absolute; left: 0; top: 0; height: 100%;
+    background: linear-gradient(90deg, var(--c-accent-500), var(--c-accent-300));
+    border-radius: 999px; opacity: 0.5;
+  }
+  .mood-row .val {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); min-width: 50px; text-align: right;
+    letter-spacing: 0.04em;
+  }
+
+  /* ============ MIKA TELLS (facts) ============ */
+  .mika-tells {
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    border-radius: 24px; overflow: hidden;
+  }
+  .mika-tells .mt-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .mika-tells .mt-head .mika { --mika-size: 44px; }
+  .mika-tells .mt-head .mt-lbl {
+    flex: 1;
+  }
+  .mika-tells .mt-head .mt-lbl .k {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-accent-300);
+  }
+  .mika-tells .mt-head .mt-lbl .t {
+    font-family: var(--font-display); font-size: 18px; font-weight: 500;
+    letter-spacing: -0.01em; margin-top: 2px;
+  }
+  .mika-tells .mt-head .mt-audio {
+    padding: 8px 14px 8px 10px; border-radius: 999px;
+    background: rgba(14,9,6,0.55); border: 1px solid var(--c-line-strong);
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-secondary);
+  }
+  .mika-tells .mt-head .mt-audio .wave {
+    display: flex; align-items: center; gap: 2px; height: 14px;
+  }
+  .mika-tells .mt-head .mt-audio .wave i {
+    width: 2px; border-radius: 1.5px; background: var(--c-accent-200);
+    animation: wave-bar 1s ease-in-out infinite;
+  }
+  .mika-tells .mt-head .mt-audio .wave i:nth-child(1){height:30%;animation-delay:-.6s}
+  .mika-tells .mt-head .mt-audio .wave i:nth-child(2){height:70%;animation-delay:-.4s}
+  .mika-tells .mt-head .mt-audio .wave i:nth-child(3){height:50%;animation-delay:-.2s}
+  .mika-tells .mt-head .mt-audio .wave i:nth-child(4){height:90%;animation-delay: 0s}
+  .mika-tells .mt-head .mt-audio .wave i:nth-child(5){height:40%;animation-delay:-.3s}
+  @keyframes wave-bar { 0%,100%{transform:scaleY(0.5);} 50%{transform:scaleY(1);} }
+
+  .mika-tells ul {
+    list-style: none; padding: 0; margin: 0;
+  }
+  .mika-tells li {
+    display: grid; grid-template-columns: 44px 1fr; gap: 16px;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--c-line-soft);
+  }
+  .mika-tells li:last-child { border-bottom: 0; }
+  .mika-tells li .n {
+    font-family: var(--font-mono); font-size: 14px;
+    color: var(--c-fg-tertiary); font-weight: 500;
+    padding-top: 2px;
+  }
+  .mika-tells li .body {
+    font-size: 14px; line-height: 1.55;
+    color: var(--c-fg-secondary);
+  }
+  .mika-tells li .body b { color: var(--c-fg-primary); font-weight: 600; }
+
+  /* ============ CAST — polaroid cards ============ */
+  .cast-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  }
+  .polaroid {
+    background: linear-gradient(180deg, #EED1A8 0%, #D4A571 100%);
+    border-radius: 10px;
+    padding: 10px 10px 16px;
+    transform: rotate(var(--tilt, -1deg));
+    box-shadow: 0 16px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: transform var(--dur-base) var(--ease-out);
+    color: #1a0f07;
+    cursor: pointer;
+  }
+  .polaroid:nth-child(even) { --tilt: 1.5deg; }
+  .polaroid:nth-child(3n) { --tilt: -2deg; }
+  .polaroid:hover { transform: rotate(0) translateY(-6px) scale(1.02); box-shadow: 0 24px 42px rgba(0,0,0,0.6); }
+  .polaroid .ph {
+    aspect-ratio: 4/5; border-radius: 4px;
+    background: linear-gradient(135deg, var(--ph-from, #8A3A2A), var(--ph-to, #17100B));
+    position: relative; overflow: hidden;
+  }
+  .polaroid .ph::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(247,232,210,0.25) 0 28%, transparent 30%),
+      radial-gradient(ellipse 45% 30% at 50% 80%, rgba(247,232,210,0.18), transparent 60%);
+  }
+  .polaroid .ph::after {
+    /* "face" glint */
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(180deg, transparent 50%, rgba(14,9,6,0.25) 100%);
+  }
+  .polaroid .role {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(26,15,7,0.6); margin-top: 12px;
+  }
+  .polaroid .name {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 18px; letter-spacing: -0.015em;
+    margin-top: 2px; color: #1a0f07;
+  }
+  .polaroid .quote {
+    font-size: 11.5px; line-height: 1.3;
+    font-style: italic; color: rgba(26,15,7,0.6);
+    margin-top: 8px; padding-left: 10px;
+    border-left: 2px solid rgba(26,15,7,0.15);
+  }
+
+  /* Crew line (small) */
+  .crew-line {
+    margin-top: 28px;
+    display: flex; gap: 36px; flex-wrap: wrap;
+    padding: 18px 22px; background: var(--c-bg-raised); border-radius: 18px;
+    border: 1px solid var(--c-line);
+  }
+  .crew-line .c {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .crew-line .c .r {
+    font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-fg-tertiary);
+  }
+  .crew-line .c .p { font-size: 15px; color: var(--c-fg-primary); font-weight: 500; }
+
+  /* ============ EPISODES — film strip ============ */
+  .series-tabs {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    width: fit-content; margin-bottom: 20px;
+  }
+  .series-tabs button {
+    padding: 8px 16px; border-radius: 999px;
+    font-size: 13px; color: var(--c-fg-secondary);
+  }
+  .series-tabs button.active {
+    background: var(--c-bg-raised-3); color: var(--c-fg-primary);
+    box-shadow: inset 0 1px 0 rgba(247,232,210,0.05);
+  }
+
+  .strip {
+    position: relative;
+  }
+  .strip::before, .strip::after {
+    /* film perforations top/bottom */
+    content: ''; position: absolute; left: 0; right: 0; height: 18px;
+    background-image: radial-gradient(circle at 12px 50%, var(--c-bg-base) 0 4px, transparent 5px);
+    background-size: 24px 18px; background-repeat: repeat-x;
+    pointer-events: none;
+  }
+  .strip::before { top: -26px; }
+  .strip::after  { bottom: -26px; }
+
+  .episode {
+    display: grid; grid-template-columns: 200px 1fr auto; gap: 22px;
+    padding: 16px;
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    border-radius: 18px;
+    margin-bottom: 12px;
+    transition: all var(--dur-base) var(--ease-out);
+    cursor: pointer;
+    position: relative;
+  }
+  .episode:hover { background: var(--c-bg-raised-2); transform: translateX(4px); border-color: var(--c-line-strong); }
+  .episode.current {
+    background: linear-gradient(135deg, rgba(232,148,64,0.12), rgba(14,9,6,0.3));
+    border-color: rgba(232,148,64,0.3);
+    box-shadow: inset 0 0 0 1px rgba(232,148,64,0.2);
+  }
+  .episode.current::before {
+    content: ''; position: absolute; left: -1px; top: 20%; bottom: 20%; width: 3px;
+    background: var(--c-accent-400);
+    border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 10px var(--c-accent-300);
+  }
+
+  .ep-thumb {
+    position: relative; aspect-ratio: 16/9; border-radius: 12px;
+    background: linear-gradient(135deg, var(--bg-from, #2a1d14), var(--bg-to, #17100B));
+    overflow: hidden;
+  }
+  .ep-thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(40% 60% at 30% 40%, rgba(222,122,34,0.35), transparent 60%),
+      repeating-linear-gradient(135deg, rgba(247,232,210,0.04) 0 8px, transparent 8px 18px);
+  }
+  .ep-thumb .num {
+    position: absolute; left: 10px; top: 8px;
+    padding: 3px 8px; border-radius: 7px;
+    background: rgba(14,9,6,0.75); backdrop-filter: blur(6px);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .ep-thumb .dur {
+    position: absolute; right: 10px; bottom: 10px;
+    padding: 3px 8px; border-radius: 7px;
+    background: rgba(14,9,6,0.75); backdrop-filter: blur(6px);
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-secondary);
+  }
+  .ep-thumb .prog {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: rgba(14,9,6,0.5);
+  }
+  .ep-thumb .prog i {
+    display: block; height: 100%; background: var(--c-accent-400);
+    box-shadow: 0 0 6px var(--c-accent-300);
+  }
+  .ep-thumb .play-dot {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(14,9,6,0.75); backdrop-filter: blur(10px);
+    border: 1px solid rgba(247,232,210,0.25);
+    display: grid; place-items: center; color: var(--c-fg-primary);
+    opacity: 0; transition: all var(--dur-base) var(--ease-out);
+  }
+  .episode:hover .ep-thumb .play-dot { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .ep-info {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 2px 0;
+  }
+  .ep-info .e-meta {
+    display: flex; gap: 10px; align-items: center;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .ep-info .e-meta .d { width: 3px; height: 3px; background: var(--c-fg-muted); border-radius: 50%; }
+  .ep-info .e-meta .new { color: var(--c-accent-200); }
+  .ep-info h3 {
+    margin: 2px 0 0; font-family: var(--font-display); font-weight: 600;
+    font-size: 19px; letter-spacing: -0.015em; line-height: 1.2;
+  }
+  .ep-info p { margin: 4px 0 0; font-size: 13.5px; color: var(--c-fg-secondary); line-height: 1.5; max-width: 60ch; }
+  .ep-info .resume-now {
+    margin-top: 6px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-accent-300); letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .ep-right {
+    display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end;
+    gap: 10px;
+  }
+  .ep-right .e-num {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 44px; line-height: 1; color: rgba(247,232,210,0.08);
+    letter-spacing: -0.03em;
+  }
+  .ep-right .e-bookmark {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: transparent; color: var(--c-fg-tertiary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .ep-right .e-bookmark:hover { background: var(--c-bg-raised-3); color: var(--c-accent-200); }
+
+  /* ============ RIGHT COLUMN — aside ============ */
+  aside.side {
+    position: sticky; top: 24px;
+    align-self: start;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  /* Trigger warning card (Mika) */
+  .side-card {
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    border-radius: 22px; padding: 20px;
+  }
+  .side-card .sc-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .side-card .sc-head .kicker {
+    font-family: var(--font-mono); font-size: 10.5px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-fg-tertiary);
+  }
+  .side-card h3 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 18px; letter-spacing: -0.01em;
+    margin: 0 0 10px;
+  }
+  .side-card p { margin: 0; color: var(--c-fg-secondary); font-size: 13.5px; line-height: 1.55; }
+
+  .side-card.mika-trigger {
+    background: linear-gradient(150deg, rgba(212,90,60,0.1), rgba(14,9,6,0.3));
+    border-color: rgba(212,90,60,0.25);
+  }
+  .side-card.mika-trigger .mini-mika { float: right; margin-left: 10px; }
+  .side-card.mika-trigger .mini-mika .mika { --mika-size: 56px; }
+  .side-card.mika-trigger .tag-list {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px;
+  }
+  .side-card.mika-trigger .tag-list .tg {
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(212,90,60,0.15); border: 1px solid rgba(212,90,60,0.25);
+    font-size: 11.5px; color: #E89470;
+    font-family: var(--font-mono); letter-spacing: 0.04em;
+  }
+
+  /* Release info / tech */
+  .side-card.tech .tech-rows {
+    display: grid; gap: 12px;
+  }
+  .side-card.tech .tech-rows .tr {
+    display: flex; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 1px solid var(--c-line-soft);
+  }
+  .side-card.tech .tech-rows .tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  .side-card.tech .tech-rows .k {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--c-fg-tertiary);
+  }
+  .side-card.tech .tech-rows .v { font-size: 13px; color: var(--c-fg-primary); font-weight: 500; }
+
+  /* Quality chips */
+  .quality-chips {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .quality-chips .q {
+    padding: 4px 9px; border-radius: 7px;
+    background: var(--c-bg-raised-2); border: 1px solid var(--c-line);
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.08em; color: var(--c-info); font-weight: 600;
+  }
+
+  /* ============ GALLERY ============ */
+  .gallery {
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr; grid-template-rows: 160px 160px;
+    gap: 12px;
+  }
+  .gallery div {
+    border-radius: 14px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--bg-from, #2a1d14), var(--bg-to, #17100B));
+    cursor: pointer;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .gallery div:hover { transform: scale(1.015); }
+  .gallery div:nth-child(1) { grid-row: 1 / span 2; }
+  .gallery div::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(50% 60% at 40% 40%, rgba(222,122,34,0.3), transparent 60%),
+      repeating-linear-gradient(135deg, rgba(247,232,210,0.04) 0 10px, transparent 10px 22px);
+  }
+  .gallery div .tag {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    padding: 4px 9px; border-radius: 6px;
+    background: rgba(14,9,6,0.7); backdrop-filter: blur(6px);
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.06em; color: var(--c-fg-secondary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    width: fit-content; max-width: calc(100% - 20px);
+  }
+
+  /* ============ SIMILAR ============ */
+  .similar-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+  }
+  .sim-card {
+    cursor: pointer;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .sim-card:hover { transform: translateY(-6px); }
+  .sim-card .sc-poster {
+    position: relative; aspect-ratio: 2/3; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(160deg, var(--bg-from, #3a2a1e), var(--bg-to, #1f1611));
+    box-shadow: var(--sh-md);
+  }
+  .sim-card .sc-poster::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(247,232,210,0.05) 0 10px, transparent 10px 22px);
+  }
+  .sim-card .sc-poster::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(14,9,6,0.96) 0%, rgba(14,9,6,0.75) 30%, rgba(14,9,6,0.1) 55%, transparent 70%);
+  }
+  .sim-card .sc-title {
+    position: absolute; left: 14px; right: 14px; bottom: 40px;
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 18px; letter-spacing: -0.015em; line-height: 1.05;
+    color: var(--c-fg-primary);
+    text-shadow: 0 2px 10px rgba(14,9,6,0.6);
+    z-index: 2;
+  }
+  .sim-card .sc-match {
+    position: absolute; left: 14px; bottom: 14px;
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-accent-200); letter-spacing: 0.08em;
+    display: flex; align-items: center; gap: 6px;
+    z-index: 2;
+  }
+  .sim-card .sc-match .d { width: 5px; height: 5px; background: var(--c-accent-400); border-radius: 50%; }
+  .sim-card .sc-why {
+    margin-top: 14px; padding: 0 4px;
+    font-size: 12px; color: var(--c-fg-tertiary); line-height: 1.45;
+    font-family: var(--font-mono); letter-spacing: 0.02em;
+  }
+
+  /* ============ REVIEW STRIP (mini community) ============ */
+  .review-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .review {
+    padding: 18px 20px; background: var(--c-bg-raised);
+    border: 1px solid var(--c-line); border-radius: 18px;
+  }
+  .review .top {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .review .av {
+    width: 34px; height: 34px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--c-caramel-300), var(--c-accent-600));
+    display: grid; place-items: center; font-weight: 600; font-size: 12px;
+  }
+  .review .nm { font-weight: 500; font-size: 14px; }
+  .review .stars {
+    display: flex; gap: 3px; margin-left: auto;
+  }
+  .review .stars i {
+    width: 13px; height: 13px; background: var(--c-accent-300);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 4.5 l2.4 4.9 5.4.8 -3.9 3.8 .9 5.4 L12 17 l-4.8 2.4 .9-5.4 -3.9-3.8 5.4-.8 Z'/></svg>") center/contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 4.5 l2.4 4.9 5.4.8 -3.9 3.8 .9 5.4 L12 17 l-4.8 2.4 .9-5.4 -3.9-3.8 5.4-.8 Z'/></svg>") center/contain no-repeat;
+  }
+  .review .stars i.off { background: rgba(247,232,210,0.15); }
+  .review .body {
+    font-size: 14px; line-height: 1.55; color: var(--c-fg-secondary);
+    margin: 0;
+  }
+  .review .body em { font-style: normal; color: var(--c-fg-primary); font-weight: 500; }
+  .review .bottom {
+    display: flex; gap: 16px; align-items: center;
+    margin-top: 14px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary);
+  }
+  .review .bottom .b { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .review .bottom .b:hover { color: var(--c-fg-primary); }
+
+  /* ============ RESPONSIVE-ISH ============ */
+  @media (max-width: 1200px) {
+    main { grid-template-columns: 1fr; }
+    .cast-row { grid-template-columns: repeat(3,1fr); }
+  }
+
+  /* ============ Floating Mika (bottom left) ============ */
+  .mika-float {
+    position: fixed; left: 28px; bottom: 84px; z-index: 40;
+    display: flex; align-items: flex-end; gap: 12px;
+    animation: mika-in 0.8s 1.4s var(--ease-bounce) both;
+  }
+  @keyframes mika-in { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .mika-float .pop {
+    background: rgba(14,9,6,0.88); backdrop-filter: blur(16px);
+    border: 1px solid var(--c-line-strong); border-radius: 22px;
+    padding: 14px 18px; max-width: 280px;
+    box-shadow: 0 22px 40px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  .mika-float .pop::after {
+    content: ''; position: absolute; bottom: 22px; left: -8px;
+    width: 14px; height: 14px;
+    background: rgba(14,9,6,0.88);
+    border-left: 1px solid var(--c-line-strong);
+    border-bottom: 1px solid var(--c-line-strong);
+    transform: rotate(45deg);
+  }
+  .mika-float .pop .k {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-accent-300); margin-bottom: 4px; display: block;
+  }
+  .mika-float .pop p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+
+  /* series-only / movie-only toggling */
+  body[data-type="movie"] [data-only="series"] { display: none !important; }
+  body[data-type="series"] [data-only="movie"] { display: none !important; }
+</style>
+</head>
+<body data-type="movie">
+
+<!-- top-left back + logo -->
+<div class="topbar">
+  <button class="back-btn">
+    <cm-icon name="arrowL" size="16"></cm-icon>
+    На главную
+  </button>
+  <div class="logo-mini">
+    <span class="m"></span>
+    <span>Mika Watch</span>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="dust">
+    <i style="left:8%; animation-delay:0s"></i>
+    <i style="left:18%; animation-delay:3.1s"></i>
+    <i style="left:27%; animation-delay:6.2s"></i>
+    <i style="left:38%; animation-delay:9.5s"></i>
+    <i style="left:49%; animation-delay:2.4s"></i>
+    <i style="left:60%; animation-delay:5.8s"></i>
+    <i style="left:71%; animation-delay:11.3s"></i>
+    <i style="left:82%; animation-delay:7.4s"></i>
+    <i style="left:93%; animation-delay:4.2s"></i>
+  </div>
+
+  <div class="trailer-ctrl">
+    <div class="t-chip"><span class="live"></span>трейлер · muted</div>
+    <button class="t-btn" title="Звук"><cm-icon name="volume" size="16"></cm-icon></button>
+    <button class="t-btn" title="Пауза"><cm-icon name="pause" size="16"></cm-icon></button>
+  </div>
+
+  <div class="hero-inner">
+    <!-- Poster — shared element -->
+    <div class="poster-shared" id="poster">
+      <span class="p-kicker">только на Mika Watch</span>
+      <span class="p-title"><span data-movie-title>Радиомолчание</span><span data-series-title data-only="series" style="display:none">Лунная станция</span></span>
+    </div>
+
+    <div class="hero-right">
+      <div class="h-meta">
+        <span class="dot"></span>
+        <span data-only="movie">выбор редакции · выходит сегодня в 4K</span>
+        <span data-only="series" style="display:none">новая серия вышла · 12 мая</span>
+      </div>
+
+      <!-- Movie title -->
+      <h1 class="h-title" data-only="movie">
+        Радио<br>молчание<span class="amber">.</span>
+      </h1>
+      <!-- Series title -->
+      <h1 class="h-title" data-only="series" style="display:none">
+        Лунная <span class="amber">станция</span>
+        <span class="series-s">сезон второй · 12 эпизодов</span>
+      </h1>
+
+      <div class="h-line">
+        <span data-only="movie">2024</span>
+        <span data-only="series" style="display:none">2024 — идёт</span>
+        <span class="d"></span>
+        <b data-only="movie">драма · северное кино</b>
+        <b data-only="series" style="display:none">аниме · сай-фай</b>
+        <span class="d"></span>
+        <span data-only="movie">1 ч 48 мин</span>
+        <span data-only="series" style="display:none">12 × 24 мин</span>
+        <span class="d"></span>
+        <span>реж. <b>Анна Седых</b></span>
+        <span class="age">16+</span>
+        <span class="hd-pill">4K · HDR</span>
+      </div>
+
+      <p class="h-desc" data-only="movie">
+        Камерный режиссёрский дебют о <em>радиолюбителе</em> из северного городка,
+        который случайно перехватывает сигнал с борта торгового корабля. История
+        о расстояниях, которые слышнее, чем видны.
+      </p>
+      <p class="h-desc" data-only="series" style="display:none">
+        Маленький экипаж <em>лунной исследовательской станции</em> находит редкое
+        растение, которое отзывается только на голос. Тихое аниме о людях, которые
+        учатся говорить с тем, что нельзя увидеть.
+      </p>
+
+      <div class="h-actions">
+        <button class="btn btn-primary">
+          <cm-icon name="play" size="20"></cm-icon>
+          <span data-only="movie">Продолжить</span>
+          <span data-only="series" style="display:none">Смотреть сейчас</span>
+          <span class="mini" data-only="movie">с 42:17</span>
+          <span class="mini" data-only="series" style="display:none">С2 · Э3</span>
+        </button>
+        <button class="btn btn-ghost">
+          <cm-icon name="plus" size="18"></cm-icon>В список
+        </button>
+        <button class="btn btn-ghost btn-icon" title="Трейлер"><cm-icon name="film" size="18"></cm-icon></button>
+        <button class="btn btn-ghost btn-icon" title="Поделиться"><cm-icon name="arrowR" size="18"></cm-icon></button>
+        <button class="btn btn-ghost btn-icon" title="Скачать"><cm-icon name="download" size="18"></cm-icon></button>
+      </div>
+
+      <!-- Resume frame -->
+      <div class="resume-frame" data-only="movie">
+        <div class="rf-thumb">
+          <cm-icon name="play" size="16" class="rfi" style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);"></cm-icon>
+          <div class="rfb"><i style="width:38%"></i></div>
+        </div>
+        <div class="rf-txt">
+          <span class="k">вы остановились здесь</span>
+          <span class="v">сцена на пирсе · 42:17 / 1:48:04</span>
+        </div>
+      </div>
+      <div class="resume-frame" data-only="series" style="display:none">
+        <div class="rf-thumb">
+          <cm-icon name="play" size="16" class="rfi" style="position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);"></cm-icon>
+          <div class="rfb"><i style="width:55%"></i></div>
+        </div>
+        <div class="rf-txt">
+          <span class="k">сезон 2 · эпизод 3</span>
+          <span class="v">«Сад в невесомости» · 12:04 / 24:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ BODY ============ -->
+<main>
+  <!-- LEFT COLUMN -->
+  <div>
+
+    <!-- Mika match card -->
+    <section class="block">
+      <div class="mika-match">
+        <div class="mm-mika"><div class="mika" data-state="watching" data-size="lg"></div></div>
+        <div class="mm-txt">
+          <div class="k">мика тебе советует</div>
+          <div class="q" data-only="movie">
+            Кажется, это <em>твоё тёплое кино</em>. Ты любишь медленные драмы с одним героем — <em>Радиомолчание</em> как раз оттуда.
+          </div>
+          <div class="q" data-only="series" style="display:none">
+            Это <em>аниме на три вечера</em>. Похоже на «Ghibli в космосе», а ты недавно досмотрела «Сад Дзиро».
+          </div>
+          <div class="sub">
+            <b style="color: var(--c-fg-primary);">Почему:</b>
+            темп — как у «Северного ветра», тема одиночества, отсутствие криков,
+            главная героиня старше 40 — ты такое обычно досматриваешь.
+          </div>
+        </div>
+        <div class="mm-score">
+          <div class="ring">
+            <svg width="92" height="92">
+              <defs>
+                <linearGradient id="mmGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%"  stop-color="#F0B168"/>
+                  <stop offset="100%" stop-color="#C86414"/>
+                </linearGradient>
+              </defs>
+              <circle class="track" cx="46" cy="46" r="42"/>
+              <circle class="pct"   cx="46" cy="46" r="42"/>
+            </svg>
+            <div class="val">92<span class="sm">%</span></div>
+          </div>
+          <div class="cap">совпадение</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mood spectrum -->
+    <section class="block">
+      <div class="block-head">
+        <h2>Настроение фильма <span class="tag">по нашей шкале</span></h2>
+      </div>
+      <div class="mood-grid">
+        <div class="mood-row">
+          <div class="name"><span class="ic"><cm-icon name="clock" size="12"></cm-icon></span>темп</div>
+          <div class="bar">
+            <div class="track-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="fill" style="width:28%"></div>
+            <div class="dot" style="left:28%"></div>
+          </div>
+          <div class="val">медленный</div>
+        </div>
+        <div class="mood-row">
+          <div class="name"><span class="ic"><cm-icon name="sparkle" size="12"></cm-icon></span>тепло</div>
+          <div class="bar">
+            <div class="track-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="fill" style="width:82%"></div>
+            <div class="dot" style="left:82%"></div>
+          </div>
+          <div class="val">высоко</div>
+        </div>
+        <div class="mood-row">
+          <div class="name"><span class="ic"><cm-icon name="heart" size="12"></cm-icon></span>грусть</div>
+          <div class="bar">
+            <div class="track-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="fill" style="width:64%"></div>
+            <div class="dot" style="left:64%"></div>
+          </div>
+          <div class="val">светлая</div>
+        </div>
+        <div class="mood-row">
+          <div class="name"><span class="ic"><cm-icon name="eye" size="12"></cm-icon></span>тьма</div>
+          <div class="bar">
+            <div class="track-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="fill" style="width:18%"></div>
+            <div class="dot" style="left:18%"></div>
+          </div>
+          <div class="val">почти нет</div>
+        </div>
+        <div class="mood-row">
+          <div class="name"><span class="ic"><cm-icon name="volume" size="12"></cm-icon></span>громкость</div>
+          <div class="bar">
+            <div class="track-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="fill" style="width:22%"></div>
+            <div class="dot" style="left:22%"></div>
+          </div>
+          <div class="val">тихо</div>
+        </div>
+        <div class="mood-row">
+          <div class="name"><span class="ic"><cm-icon name="user" size="12"></cm-icon></span>близость</div>
+          <div class="bar">
+            <div class="track-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="fill" style="width:90%"></div>
+            <div class="dot" style="left:90%"></div>
+          </div>
+          <div class="val">камерно</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EPISODES (series only) -->
+    <section class="block" data-only="series" style="display:none">
+      <div class="block-head">
+        <h2>Эпизоды</h2>
+        <a class="action">Загрузить всё <cm-icon name="download" size="14"></cm-icon></a>
+      </div>
+      <div class="series-tabs">
+        <button>Сезон 1</button>
+        <button class="active">Сезон 2 · идёт</button>
+        <button>Спецвыпуски</button>
+      </div>
+      <div class="strip">
+        <div class="episode">
+          <div class="ep-thumb" style="--bg-from:#6E7BA3;">
+            <span class="num">С2 · Э1</span>
+            <span class="dur">24 мин</span>
+            <div class="prog"><i style="width:100%"></i></div>
+            <div class="play-dot"><cm-icon name="play" size="18"></cm-icon></div>
+          </div>
+          <div class="ep-info">
+            <div class="e-meta"><span>12 апр</span><span class="d"></span><span>просмотрено</span></div>
+            <h3>Первая оранжерея</h3>
+            <p>Экипаж находит семечко, которое, кажется, проросло само по себе. Мидори ведёт дневник, пытаясь понять что оно слышит.</p>
+          </div>
+          <div class="ep-right">
+            <span class="e-num">01</span>
+            <button class="e-bookmark"><cm-icon name="bookmark" size="16"></cm-icon></button>
+          </div>
+        </div>
+
+        <div class="episode">
+          <div class="ep-thumb" style="--bg-from:#C46B88;">
+            <span class="num">С2 · Э2</span>
+            <span class="dur">24 мин</span>
+            <div class="prog"><i style="width:100%"></i></div>
+            <div class="play-dot"><cm-icon name="play" size="18"></cm-icon></div>
+          </div>
+          <div class="ep-info">
+            <div class="e-meta"><span>19 апр</span><span class="d"></span><span>просмотрено</span></div>
+            <h3>Разговор с радио</h3>
+            <p>Рей записывает шёпот станции на магнитную плёнку — впервые пытается ответить. Растение реагирует на его голос.</p>
+          </div>
+          <div class="ep-right">
+            <span class="e-num">02</span>
+            <button class="e-bookmark"><cm-icon name="bookmark" size="16"></cm-icon></button>
+          </div>
+        </div>
+
+        <div class="episode current">
+          <div class="ep-thumb" style="--bg-from:#E89440;">
+            <span class="num">С2 · Э3</span>
+            <span class="dur">24 мин</span>
+            <div class="prog"><i style="width:50%"></i></div>
+            <div class="play-dot"><cm-icon name="play" size="18"></cm-icon></div>
+          </div>
+          <div class="ep-info">
+            <div class="e-meta"><span class="new">● сейчас</span><span class="d"></span><span>12:04 / 24:00</span></div>
+            <h3>Сад в невесомости</h3>
+            <p>Растение начинает цвести, но только когда никого рядом. Мика, если смотришь, обязательно не пропусти сцену на 19-й минуте.</p>
+            <span class="resume-now"><cm-icon name="play" size="10"></cm-icon>Продолжить отсюда</span>
+          </div>
+          <div class="ep-right">
+            <span class="e-num">03</span>
+            <button class="e-bookmark"><cm-icon name="bookmark" size="16"></cm-icon></button>
+          </div>
+        </div>
+
+        <div class="episode">
+          <div class="ep-thumb" style="--bg-from:#D8A85A;">
+            <span class="num">С2 · Э4</span>
+            <span class="dur">24 мин</span>
+            <div class="play-dot"><cm-icon name="play" size="18"></cm-icon></div>
+          </div>
+          <div class="ep-info">
+            <div class="e-meta"><span class="new">● новое · 12 мая</span></div>
+            <h3>Тихая капсула</h3>
+            <p>Мидори уходит в одиночный спуск, чтобы найти, откуда растение слышит имя. Эпизод, за который плакали на показе.</p>
+          </div>
+          <div class="ep-right">
+            <span class="e-num">04</span>
+            <button class="e-bookmark"><cm-icon name="bookmark" size="16"></cm-icon></button>
+          </div>
+        </div>
+
+        <div class="episode">
+          <div class="ep-thumb" style="--bg-from:#7BA05B;">
+            <span class="num">С2 · Э5</span>
+            <span class="dur">24 мин</span>
+            <div class="play-dot"><cm-icon name="play" size="18"></cm-icon></div>
+          </div>
+          <div class="ep-info">
+            <div class="e-meta"><span>19 мая · скоро</span></div>
+            <h3>Имя растения</h3>
+            <p>Команда решает, как называть то, что живёт среди них. Мика шепнул: «У него уже есть имя, просто мы его ещё не слышим».</p>
+          </div>
+          <div class="ep-right">
+            <span class="e-num">05</span>
+            <button class="e-bookmark"><cm-icon name="bookmark" size="16"></cm-icon></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cast -->
+    <section class="block">
+      <div class="block-head">
+        <h2>В кадре <span class="tag">главные роли</span></h2>
+        <a class="action">Вся команда <cm-icon name="arrowR" size="14"></cm-icon></a>
+      </div>
+      <div class="cast-row">
+        <div class="polaroid">
+          <div class="ph" style="--ph-from:#8A3A2A; --ph-to:#3a2a1e;"></div>
+          <div class="role">радиолюбитель</div>
+          <div class="name">Павел Лунин</div>
+          <div class="quote">«Слушать — это тоже работа».</div>
+        </div>
+        <div class="polaroid">
+          <div class="ph" style="--ph-from:#C46B88; --ph-to:#4a2418;"></div>
+          <div class="role">дочь</div>
+          <div class="name">Мария Лёд</div>
+          <div class="quote">«Она говорит тише, чем её персонаж».</div>
+        </div>
+        <div class="polaroid">
+          <div class="ph" style="--ph-from:#B8864A; --ph-to:#2a1d14;"></div>
+          <div class="role">капитан корабля</div>
+          <div class="name">Олег Свирский</div>
+          <div class="quote">«Голос, по которому скучают».</div>
+        </div>
+        <div class="polaroid">
+          <div class="ph" style="--ph-from:#D8A85A; --ph-to:#7E5A2D;"></div>
+          <div class="role">сосед-художник</div>
+          <div class="name">Катя Мур</div>
+          <div class="quote">«Каждый фильм — её первый».</div>
+        </div>
+      </div>
+
+      <div class="crew-line">
+        <div class="c"><span class="r">режиссёр</span><span class="p">Анна Седых</span></div>
+        <div class="c"><span class="r">оператор</span><span class="p">Дмитрий Орлов</span></div>
+        <div class="c"><span class="r">музыка</span><span class="p">Hana Tanaka</span></div>
+        <div class="c"><span class="r">сценарий</span><span class="p">Седых, Голубева</span></div>
+        <div class="c"><span class="r">звук</span><span class="p">Сергей Бельский</span></div>
+      </div>
+    </section>
+
+    <!-- Mika tells — facts -->
+    <section class="block">
+      <div class="mika-tells">
+        <div class="mt-head">
+          <div class="mika" data-state="excited" data-size="sm"></div>
+          <div class="mt-lbl">
+            <span class="k">мика рассказывает</span>
+            <div class="t">Что я узнал об этом фильме</div>
+          </div>
+          <div class="mt-audio">
+            <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
+            <span>послушать голосом · 2:14</span>
+          </div>
+        </div>
+        <ul>
+          <li><span class="n">01</span><span class="body"><b>Сигнал из сцены на пирсе</b> — настоящая запись с маяка в Териберке. Режиссёр купила её у местного радиолюбителя за бутылку домашнего вина.</span></li>
+          <li><span class="n">02</span><span class="body"><b>Весь фильм снят за 14 дней.</b> Команда жила в одном доме, завтраки снимали без камер — как репетиции.</span></li>
+          <li><span class="n">03</span><span class="body"><b>Музыку написала Hana Tanaka</b> — японский композитор, никогда не слышавший северного русского диалекта. Она сочиняла по фотографиям.</span></li>
+          <li><span class="n">04</span><span class="body"><b>Ни одного зелёного цвета</b> в кадре. Специально, чтобы кожа и мох читались по-разному.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="block">
+      <div class="block-head">
+        <h2>Кадры из фильма</h2>
+        <a class="action">Все 38 <cm-icon name="arrowR" size="14"></cm-icon></a>
+      </div>
+      <div class="gallery">
+        <div style="--bg-from:#8A3A2A; --bg-to:#1f1611;"><span class="tag">сцена на пирсе</span></div>
+        <div style="--bg-from:#C46B88; --bg-to:#2a1d14;"><span class="tag">бабушкина комната</span></div>
+        <div style="--bg-from:#D8A85A; --bg-to:#3a2a1e;"><span class="tag">северное утро</span></div>
+        <div style="--bg-from:#6E7BA3; --bg-to:#17100B;"><span class="tag">радиорубка</span></div>
+        <div style="--bg-from:#7BA05B; --bg-to:#2a1d14;"><span class="tag">лес у дома</span></div>
+      </div>
+    </section>
+
+    <!-- Similar — with Mika-why -->
+    <section class="block">
+      <div class="block-head">
+        <h2 style="white-space: nowrap;">Похожие <span style="color:var(--c-accent-300);">по тёплой полке</span></h2>
+        <a class="action">Подборка Мики <cm-icon name="arrowR" size="14"></cm-icon></a>
+      </div>
+      <div class="similar-row">
+        <div class="sim-card">
+          <div class="sc-poster" style="--bg-from:#8A3A2A;">
+            <div class="sc-title">Северный ветер</div>
+            <div class="sc-match"><span class="d"></span>88% похоже</div>
+          </div>
+          <div class="sc-why">те же северные интерьеры и тишина</div>
+        </div>
+        <div class="sim-card">
+          <div class="sc-poster" style="--bg-from:#B8864A;">
+            <div class="sc-title">Тихие двери</div>
+            <div class="sc-match"><span class="d"></span>82% похоже</div>
+          </div>
+          <div class="sc-why">драма про неразговорчивого героя</div>
+        </div>
+        <div class="sim-card">
+          <div class="sc-poster" style="--bg-from:#7BA05B;">
+            <div class="sc-title">Тени на воде</div>
+            <div class="sc-match"><span class="d"></span>74% похоже</div>
+          </div>
+          <div class="sc-why">документальный брат по духу</div>
+        </div>
+        <div class="sim-card">
+          <div class="sc-poster" style="--bg-from:#6E7BA3;">
+            <div class="sc-title">Письма с моря</div>
+            <div class="sc-match"><span class="d"></span>71% похоже</div>
+          </div>
+          <div class="sc-why">тоже о расстояниях и звуке</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community reviews -->
+    <section class="block">
+      <div class="block-head">
+        <h2>Люди пишут</h2>
+        <a class="action">Все 142 <cm-icon name="arrowR" size="14"></cm-icon></a>
+      </div>
+      <div class="review-row">
+        <div class="review">
+          <div class="top">
+            <div class="av">А</div>
+            <div class="nm">Аня с ул. Мира</div>
+            <div class="stars"><i></i><i></i><i></i><i></i><i class="off"></i></div>
+          </div>
+          <p class="body">Смотрела в пятницу с чаем. <em>Этот фильм умеет ждать</em> — я не знала, что мне этого не хватало. Пирс, где Маш — плачь или нет, всё равно красиво.</p>
+          <div class="bottom">
+            <span class="b"><cm-icon name="heart" size="11"></cm-icon>34</span>
+            <span class="b"><cm-icon name="plus" size="11"></cm-icon>ответить</span>
+          </div>
+        </div>
+        <div class="review">
+          <div class="top">
+            <div class="av" style="background: linear-gradient(135deg, #C46B88, #8A3A2A);">К</div>
+            <div class="nm">Костя-радист</div>
+            <div class="stars"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <p class="body">Как человек, который реально ловит коротковолновые сигналы, <em>хочу обнять режиссёра</em>. Они не соврали в деталях. Шум правильный.</p>
+          <div class="bottom">
+            <span class="b"><cm-icon name="heart" size="11"></cm-icon>58</span>
+            <span class="b"><cm-icon name="plus" size="11"></cm-icon>ответить</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- RIGHT COLUMN: aside -->
+  <aside class="side">
+
+    <!-- Mika warning / tone -->
+    <div class="side-card mika-trigger">
+      <div class="mini-mika"><div class="mika" data-state="sad" data-size="sm"></div></div>
+      <div class="sc-head">
+        <span class="kicker">мика предупреждает</span>
+      </div>
+      <h3>Есть тихая грусть, но без жести</h3>
+      <p>Фильм спокойный. Из тяжёлого — одна сцена похорон (57:20), одно упоминание пропавшего человека. Ни насилия, ни громких звуков.</p>
+      <div class="tag-list">
+        <span class="tg">похороны</span>
+        <span class="tg">одиночество</span>
+        <span class="tg">тоска по отцу</span>
+      </div>
+    </div>
+
+    <!-- Tech -->
+    <div class="side-card tech">
+      <div class="sc-head">
+        <span class="kicker">технические детали</span>
+      </div>
+      <div class="tech-rows">
+        <div class="tr"><span class="k">страна</span><span class="v">Россия</span></div>
+        <div class="tr"><span class="k">язык</span><span class="v">русский, саамский</span></div>
+        <div class="tr"><span class="k">субтитры</span><span class="v">ru · en · ja · fr</span></div>
+        <div class="tr"><span class="k">озвучка</span><span class="v">оригинал, дубляж</span></div>
+        <div class="tr" style="border:0">
+          <span class="k">качество</span>
+          <div class="quality-chips">
+            <span class="q">4K</span><span class="q">HDR10</span><span class="q">ATMOS</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Awards / editorial -->
+    <div class="side-card">
+      <div class="sc-head">
+        <span class="kicker">где это было</span>
+      </div>
+      <h3>Награды и показы</h3>
+      <div class="tech-rows" style="display:grid; gap:10px;">
+        <div class="tr" style="display:flex; justify-content: space-between; padding-bottom:10px; border-bottom:1px solid var(--c-line-soft);">
+          <span class="k" style="font-family: var(--font-mono); font-size: 11px; letter-spacing:0.08em; text-transform: uppercase; color: var(--c-fg-tertiary);">Каннский кинофестиваль</span>
+          <span style="font-size:13px; font-weight:500;">секция «взгляд»</span>
+        </div>
+        <div class="tr" style="display:flex; justify-content: space-between; padding-bottom:10px; border-bottom:1px solid var(--c-line-soft);">
+          <span class="k" style="font-family: var(--font-mono); font-size: 11px; letter-spacing:0.08em; text-transform: uppercase; color: var(--c-fg-tertiary);">Кинотавр</span>
+          <span style="font-size:13px; font-weight:500; color: var(--c-accent-200);">главный приз</span>
+        </div>
+        <div class="tr" style="display:flex; justify-content: space-between;">
+          <span class="k" style="font-family: var(--font-mono); font-size: 11px; letter-spacing:0.08em; text-transform: uppercase; color: var(--c-fg-tertiary);">Мурманск док</span>
+          <span style="font-size:13px; font-weight:500;">приз зрителей</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ratings panel -->
+    <div class="side-card">
+      <div class="sc-head">
+        <span class="kicker">как смотрится</span>
+      </div>
+      <div style="display:flex; gap: 18px; align-items: center;">
+        <div style="flex:1;">
+          <div style="font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em;">8.4<span style="font-size: 18px; color: var(--c-fg-tertiary); font-weight: 400; margin-left: 2px;">/10</span></div>
+          <div style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--c-fg-tertiary); text-transform: uppercase; margin-top:2px;">оценка 2 341 зрителя</div>
+        </div>
+        <div style="flex:1;">
+          <div style="font-family: var(--font-display); font-size: 40px; font-weight: 600; letter-spacing: -0.02em; color: var(--c-accent-200);">96<span style="font-size: 18px; color: var(--c-fg-tertiary); font-weight: 400;">%</span></div>
+          <div style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--c-fg-tertiary); text-transform: uppercase; margin-top:2px;">досматривают до конца</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<!-- Mika floating -->
+<div class="mika-float">
+  <div class="mika" data-state="wave" data-size="lg"></div>
+  <div class="pop">
+    <span class="k">мика шепчет</span>
+    <p data-only="movie">Если заснёшь — я запомню, на чём именно, и утром не буду спрашивать «точно?».</p>
+    <p data-only="series" style="display:none">Эпизод 4 выйдет 12 мая. Напомнить?</p>
+  </div>
+</div>
+
+<!-- demo bar -->
+<div class="demo-bar">
+  <button data-type="movie" class="active">Movie</button>
+  <button data-type="series">Series</button>
+  <div class="sep"></div>
+  <div class="tip">переключи тип</div>
+</div>
+
+<script>
+  document.querySelectorAll('.demo-bar [data-type]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.getAttribute('data-type');
+      document.body.setAttribute('data-type', t);
+      document.querySelectorAll('.demo-bar [data-type]').forEach(b => b.classList.toggle('active', b === btn));
+      // Restart poster & hero anim for reveal feel
+      const poster = document.getElementById('poster');
+      if (poster) {
+        poster.style.animation = 'none';
+        void poster.offsetWidth;
+        poster.style.animation = '';
+      }
+    });
+  });
+</script>
+</body>
+</html>

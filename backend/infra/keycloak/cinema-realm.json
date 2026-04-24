@@ -1,0 +1,62 @@
+{
+  "realm": "cinema",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 3600,
+  "roles": {
+    "realm": [
+      {
+        "name": "moderator",
+        "description": "Can review the submission queue and approve/reject"
+      },
+      {
+        "name": "admin",
+        "description": "Moderator + infrastructure-level access"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "moderation-api",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": false,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"],
+      "secret": "dev-moderation-api-secret",
+      "attributes": {
+        "access.token.lifespan": "3600"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@example.com",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Mod",
+      "credentials": [
+        { "type": "password", "value": "alice-dev", "temporary": false }
+      ],
+      "realmRoles": ["moderator"]
+    },
+    {
+      "username": "bob",
+      "email": "bob@example.com",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "bob-dev", "temporary": false }
+      ],
+      "realmRoles": ["moderator", "admin"]
+    }
+  ]
+}

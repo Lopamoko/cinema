@@ -1,0 +1,10 @@
+go 1.25.0
+
+use (
+	./apps/catalog-api
+	./apps/content-gateway
+	./apps/dbctl
+	./apps/ingest-api
+	./apps/ingest-worker
+	./packages/contracts
+)

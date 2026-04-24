@@ -1,0 +1,279 @@
+/* ==========================================================================
+   Skeleton — "ember breathing"
+     - no linear shimmer sweep
+     - pulse opacity + scale, like embers in a fireplace
+     - each block has a stagger via .s1..s6 delays
+     - warm ember layer hints at content warmth
+   ========================================================================== */
+
+@keyframes ember-breath {
+  0%, 100% { opacity: 0.55; transform: scale(1);    filter: blur(0px); }
+  50%      { opacity: 1;    transform: scale(1.04); filter: blur(1.5px); }
+}
+
+@keyframes progress-breath {
+  0%, 100% { opacity: 0.25; transform: scaleX(0.6); transform-origin: left; }
+  50%      { opacity: 0.75; transform: scaleX(1); }
+}
+
+.sk {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-bg-raised);
+  border-radius: 14px;
+}
+.sk::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 70% at 30% 40%, rgba(232, 148, 64, 0.22), transparent 62%),
+    radial-gradient(50% 60% at 75% 70%, rgba(196, 107, 40, 0.18), transparent 60%);
+  animation: ember-breath 2.8s ease-in-out infinite;
+  opacity: 0.9;
+}
+.sk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(247, 232, 210, 0.04), transparent 70%);
+  pointer-events: none;
+}
+
+/* stagger variants */
+.s1::before { animation-delay: 0s; }
+.s2::before { animation-delay: 0.35s; }
+.s3::before { animation-delay: 0.7s; }
+.s4::before { animation-delay: 1.05s; }
+.s5::before { animation-delay: 1.4s; }
+.s6::before { animation-delay: 1.75s; }
+
+/* text line */
+.line {
+  position: relative;
+  height: 14px;
+  border-radius: 6px;
+  background: var(--c-bg-raised-2);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(50% 120% at 30% 50%, rgba(232, 148, 64, 0.28), transparent 70%);
+  animation: ember-breath 2.8s ease-in-out infinite;
+}
+.w30 { width: 30%; }
+.w40 { width: 40%; }
+.w60 { width: 60%; }
+.w80 { width: 80%; }
+.w100 { width: 100%; }
+.tall { height: 22px; }
+.title { height: 40px; border-radius: 10px; }
+
+/* pill */
+.pill {
+  display: inline-block;
+  height: 36px;
+  width: 120px;
+  border-radius: 999px;
+  background: var(--c-bg-raised-2);
+  position: relative;
+  overflow: hidden;
+}
+.pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(40% 100% at 40% 50%, rgba(232, 148, 64, 0.22), transparent 70%);
+  animation: ember-breath 2.8s ease-in-out infinite;
+}
+
+/* chip */
+.chip {
+  width: 120px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--c-bg-raised);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(40% 100% at 40% 50%, rgba(232, 148, 64, 0.2), transparent 70%);
+  animation: ember-breath 2.8s ease-in-out infinite;
+}
+
+/* Hero skeleton */
+.hero {
+  height: clamp(400px, 55vw, 520px);
+  border-radius: 28px;
+  padding: clamp(28px, 5vw, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 20px;
+  background:
+    radial-gradient(70% 80% at 75% 35%, rgba(62, 42, 26, 0.6), transparent 55%),
+    linear-gradient(160deg, #2a1d14 0%, #17100B 70%);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: clamp(32px, 5vw, 48px);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(50% 60% at 70% 40%, rgba(232, 148, 64, 0.28), transparent 60%),
+    radial-gradient(40% 50% at 20% 80%, rgba(196, 107, 136, 0.18), transparent 60%);
+  animation: ember-breath 3.2s ease-in-out infinite;
+}
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+.hero .pill {
+  background: rgba(14, 9, 6, 0.55);
+  width: 220px;
+}
+.hero .line {
+  background: rgba(14, 9, 6, 0.55);
+}
+
+/* Shelf head skeleton */
+.shelfHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.shelfHead .line.title {
+  width: clamp(180px, 30vw, 340px);
+  margin-bottom: 0;
+}
+.shelfHead .line.meta {
+  width: 120px;
+  height: 14px;
+  margin-bottom: 0;
+}
+
+/* Continue watching card skeleton (16:9) */
+.cardCont .thumb {
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #2a1d14, #17100B);
+  position: relative;
+  overflow: hidden;
+}
+.cardCont .thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 70% at 30% 40%, rgba(232, 148, 64, 0.22), transparent 62%);
+  animation: ember-breath 2.8s ease-in-out infinite;
+}
+.cardCont .thumb::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--c-accent-500), transparent);
+  opacity: 0.5;
+  animation: progress-breath 2s ease-in-out infinite;
+}
+.cardCont .lines {
+  margin-top: 14px;
+}
+
+/* Poster card skeleton (2:3) */
+.poster .thumb {
+  aspect-ratio: 2 / 3;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #2a1d14, #1f1611);
+  position: relative;
+  overflow: hidden;
+}
+.poster .thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(50% 60% at 30% 30%, rgba(232, 148, 64, 0.22), transparent 62%);
+  animation: ember-breath 2.8s ease-in-out infinite;
+}
+.poster .lines {
+  margin-top: 10px;
+}
+
+/* Editorial card skeleton */
+.editorial {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 28px;
+  background: linear-gradient(160deg, #3a2a1e, #1f1611);
+  border: 1px solid var(--c-line);
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.editorial::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle at top right, rgba(222, 122, 34, 0.25), transparent 60%);
+  pointer-events: none;
+  animation: ember-breath 3.2s ease-in-out infinite;
+}
+.editorial .top,
+.editorial .bottom {
+  position: relative;
+  z-index: 1;
+}
+.editorial .miniPosters {
+  display: flex;
+  gap: 6px;
+  margin-top: 24px;
+}
+.editorial .miniPosters .mp {
+  width: clamp(36px, 4vw, 52px);
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  background: linear-gradient(160deg, rgba(14, 9, 6, 0.6), #17100B);
+  border: 1px solid var(--c-line);
+  position: relative;
+  overflow: hidden;
+}
+.editorial .miniPosters .mp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 60% at 40% 40%, rgba(232, 148, 64, 0.18), transparent 70%);
+  animation: ember-breath 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::before,
+  .line::before,
+  .pill::before,
+  .chip::before,
+  .hero::before,
+  .cardCont .thumb::before,
+  .cardCont .thumb::after,
+  .poster .thumb::before,
+  .editorial::before,
+  .editorial .miniPosters .mp::before {
+    animation: none !important;
+    opacity: 0.7;
+  }
+}

@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Mika Watch — design tokens
+   Warm, deep, cartoon-squircle. One amber accent, one caramel secondary.
+   ========================================================================== */
+
+:root {
+  /* ---------- Color — Surfaces (warm cocoa greys) ---------- */
+  --c-bg-void:        #0E0906;   /* deepest — letterbox, outside chrome      */
+  --c-bg-base:        #17100B;   /* app background                           */
+  --c-bg-raised:      #1F1611;   /* cards, panels                            */
+  --c-bg-raised-2:    #2A1E17;   /* nested surfaces, hover                   */
+  --c-bg-raised-3:    #362820;   /* highest surface, inputs on hover         */
+  --c-bg-inverse:     #F7EFE4;   /* light flash, toast bg on inverse         */
+
+  /* ---------- Color — Borders & hairlines ---------- */
+  --c-line-soft:      rgba(247, 232, 210, 0.06);
+  --c-line:           rgba(247, 232, 210, 0.10);
+  --c-line-strong:    rgba(247, 232, 210, 0.18);
+
+  /* ---------- Color — Text ---------- */
+  --c-fg-primary:     #F7EFE4;   /* main text, cream                         */
+  --c-fg-secondary:   #C9B6A0;   /* secondary text, meta                     */
+  --c-fg-tertiary:    #8F7A64;   /* tertiary, placeholder                    */
+  --c-fg-muted:       #5E4C3E;   /* disabled, divider label                  */
+  --c-fg-on-accent:   #1A0F07;   /* text on amber accent                     */
+
+  /* ---------- Color — Accent: Copper Amber (primary) ---------- */
+  --c-accent-50:      #FBE9CE;
+  --c-accent-100:     #F6CE97;
+  --c-accent-200:     #F0B168;
+  --c-accent-300:     #E89440;
+  --c-accent-400:     #DE7A22;   /* hover                                    */
+  --c-accent-500:     #C86414;   /* PRIMARY — amber-copper                   */
+  --c-accent-600:     #A64E0D;
+  --c-accent-700:     #7E3808;
+  --c-accent-glow:    rgba(232, 148, 64, 0.35);
+
+  /* ---------- Color — Secondary: Caramel ---------- */
+  --c-caramel-100:    #EED1A8;
+  --c-caramel-300:    #D4A571;
+  --c-caramel-500:    #B8864A;   /* SECONDARY — caramel                      */
+  --c-caramel-700:    #7E5A2D;
+
+  /* ---------- Color — Semantic (still warm, never cold) ---------- */
+  --c-success:        #7BA05B;   /* moss, muted                              */
+  --c-warning:        #E4B24A;   /* honey                                    */
+  --c-danger:         #D45A3C;   /* terracotta                               */
+  --c-info:           #C2A878;   /* wheat                                    */
+
+  /* ---------- Color — Genre tints (soft, surface washes) ---------- */
+  --c-genre-drama:    #A94C3A;
+  --c-genre-comedy:   --c-accent-300;
+  --c-genre-action:   #8A3A2A;
+  --c-genre-anime:    #C46B88;
+  --c-genre-scifi:    #6E7BA3;
+  --c-genre-kids:     #D8A85A;
+  --c-genre-doc:      #8B7550;
+
+  /* ---------- Radii — squircle, generous ---------- */
+  --r-xs:    6px;
+  --r-sm:    10px;
+  --r-md:    14px;
+  --r-lg:    20px;
+  --r-xl:    28px;
+  --r-2xl:   40px;
+  --r-pill:  999px;
+  --r-squircle-sm: 18px;  /* use with superellipse mask for icon tiles       */
+  --r-squircle-md: 28px;
+  --r-squircle-lg: 44px;
+
+  /* ---------- Spacing — 4pt base ---------- */
+  --s-0:    0;
+  --s-px:   1px;
+  --s-1:    4px;
+  --s-2:    8px;
+  --s-3:    12px;
+  --s-4:    16px;
+  --s-5:    20px;
+  --s-6:    24px;
+  --s-8:    32px;
+  --s-10:   40px;
+  --s-12:   48px;
+  --s-16:   64px;
+  --s-20:   80px;
+  --s-24:   96px;
+
+  /* ---------- Shadows — warm, never grey ---------- */
+  --sh-xs:   0 1px 0 rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.25);
+  --sh-sm:   0 2px 4px rgba(0,0,0,0.30), 0 1px 0 rgba(247,232,210,0.03) inset;
+  --sh-md:   0 8px 16px rgba(0,0,0,0.35), 0 1px 0 rgba(247,232,210,0.04) inset;
+  --sh-lg:   0 18px 40px rgba(0,0,0,0.45), 0 1px 0 rgba(247,232,210,0.05) inset;
+  --sh-xl:   0 32px 80px rgba(0,0,0,0.55), 0 1px 0 rgba(247,232,210,0.06) inset;
+  --sh-glow: 0 0 0 4px var(--c-accent-glow);
+  --sh-focus:0 0 0 3px rgba(232,148,64,0.55);
+
+  /* ---------- Motion ---------- */
+  --ease-out:  cubic-bezier(.2, .8, .2, 1);
+  --ease-in:   cubic-bezier(.6, 0, .8, .2);
+  --ease-io:   cubic-bezier(.6, .0, .2, 1);
+  --ease-bounce: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast:  120ms;
+  --dur-base:  220ms;
+  --dur-slow:  360ms;
+
+  /* ---------- Typography scale (fluid, 1920 base) ---------- */
+  --font-sans:    'General Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Recoleta', 'General Sans', ui-serif, Georgia, serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  --fs-hero:     clamp(48px, 5.2vw, 88px);
+  --fs-h1:       clamp(36px, 3.4vw, 56px);
+  --fs-h2:       clamp(28px, 2.4vw, 40px);
+  --fs-h3:       22px;
+  --fs-h4:       18px;
+  --fs-body:     15px;
+  --fs-small:    13px;
+  --fs-caption:  11px;
+
+  --lh-tight:    1.04;
+  --lh-snug:     1.18;
+  --lh-normal:   1.5;
+  --lh-loose:    1.7;
+
+  --tracking-tight: -0.02em;
+  --tracking-snug:  -0.01em;
+  --tracking-wide:   0.04em;
+  --tracking-caps:   0.12em;
+
+  /* ---------- Z ---------- */
+  --z-base:       1;
+  --z-raised:     10;
+  --z-sticky:     100;
+  --z-overlay:    1000;
+  --z-modal:      2000;
+  --z-toast:      3000;
+}
+
+/* Squircle util — use with mask so corners look hand-drawn, not CSS */
+.squircle-mask {
+  mask-image: radial-gradient(#000, #000);
+  -webkit-mask-image: radial-gradient(#000, #000);
+  border-radius: var(--r-xl);
+}

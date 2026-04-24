@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mika Watch — поиск и скелетон</title>
+<meta name="viewport" content="width=1440, initial-scale=1">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system/tokens.css">
+<script src="design-system/icons.js" defer></script>
+<script src="design-system/mika.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--c-bg-base); color: var(--c-fg-primary);
+    font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; border: 0; cursor: pointer; }
+
+  /* =================================================================
+     DEMO CHROME — toggle bar at the top to switch states
+     ================================================================= */
+  .demo-bar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 5000;
+    display: inline-flex; gap: 4px;
+    padding: 5px;
+    background: rgba(14,9,6,0.88); backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), var(--sh-md);
+    max-width: calc(100vw - 40px);
+    flex-wrap: nowrap;
+  }
+  .demo-bar button {
+    padding: 8px 13px; border-radius: 999px;
+    font-family: var(--font-sans); font-size: 12.5px; font-weight: 500;
+    color: var(--c-fg-secondary); background: transparent;
+    transition: all var(--dur-base) var(--ease-out);
+    display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .demo-bar button:hover { color: var(--c-fg-primary); }
+  .demo-bar button.active {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .demo-bar .sep { width: 1px; background: var(--c-line); margin: 5px 3px; }
+  .demo-bar .tip {
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-fg-tertiary);
+    padding: 0 10px; display: flex; align-items: center;
+    letter-spacing: 0.04em; white-space: nowrap;
+  }
+  .demo-bar .tip kbd {
+    background: var(--c-bg-raised-2); padding: 2px 5px; border-radius: 5px;
+    border: 1px solid var(--c-line); margin-left: 5px;
+  }
+
+  /* =================================================================
+     HEADER (mini, to give context)
+     ================================================================= */
+  header.nav {
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(14px) saturate(1.2);
+    background: rgba(23,16,11,0.6);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .nav-inner {
+    max-width: 1440px; margin: 0 auto;
+    padding: 18px 40px;
+    display: flex; align-items: center; gap: 40px;
+  }
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .logo .mark {
+    width: 32px; height: 32px; border-radius: 11px / 13px;
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    display: grid; place-items: center; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px rgba(200,100,20,0.35);
+  }
+  .logo .mark::before { content:''; width: 11px; height: 11px; border-radius: 4px; background: var(--c-bg-void); }
+  .logo .mark::after {
+    content:''; position:absolute; right: 5px; bottom: 5px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent-100);
+    box-shadow: 0 0 6px var(--c-accent-200);
+  }
+  .logo .word { font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: -0.03em; }
+  .logo .word .dot { color: var(--c-accent-400); }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links a {
+    padding: 8px 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 500; color: var(--c-fg-secondary);
+  }
+  .nav-links a.active { color: var(--c-fg-primary); background: var(--c-bg-raised-2); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .search-trigger {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 9px 14px 9px 12px;
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    border-radius: 999px; color: var(--c-fg-tertiary);
+    font-size: 13px; min-width: 280px; font-family: inherit;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .search-trigger:hover { background: var(--c-bg-raised-2); border-color: var(--c-line-strong); color: var(--c-fg-secondary); }
+  .search-trigger .kbd {
+    margin-left: auto; font-family: var(--font-mono); font-size: 11px;
+    padding: 2px 6px; background: var(--c-bg-raised-2); border-radius: 6px;
+    border: 1px solid var(--c-line);
+  }
+  .icon-btn { width: 38px; height: 38px; border-radius: 12px;
+    display: grid; place-items: center; background: transparent; color: var(--c-fg-secondary); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: linear-gradient(135deg, #C46B88, #A64E0D);
+    display: grid; place-items: center; font-weight: 600; font-size: 13px;
+    color: var(--c-fg-primary);
+  }
+
+  /* =================================================================
+     PAGE SHELL
+     ================================================================= */
+  .main { max-width: 1440px; margin: 0 auto; padding: 48px 40px 120px; }
+
+  /* Hero block (compact, for context under bar) */
+  .hero {
+    position: relative; height: 520px; border-radius: 28px;
+    overflow: hidden; margin-bottom: 72px;
+    background:
+      radial-gradient(70% 80% at 75% 35%, rgba(222,122,34,0.35), transparent 55%),
+      radial-gradient(50% 70% at 15% 80%, rgba(196,107,136,0.22), transparent 55%),
+      linear-gradient(160deg, #3a2a1e 0%, #17100B 60%, #0E0906 100%);
+    padding: 64px; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .hero .kick {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 14px 6px 10px;
+    background: rgba(14,9,6,0.55); border: 1px solid var(--c-line-strong);
+    border-radius: 999px; font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-accent-200);
+    width: fit-content;
+  }
+  .hero h1 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 84px; line-height: 0.96; letter-spacing: -0.035em;
+    margin: 20px 0 16px; max-width: 13ch;
+  }
+  .hero h1 .amber { color: var(--c-accent-300); font-style: italic; font-weight: 500; }
+  .hero .meta {
+    font-family: var(--font-mono); font-size: 13px; color: var(--c-fg-secondary);
+    display: flex; gap: 14px; align-items: center;
+  }
+  .hero .meta .d { width: 4px; height: 4px; background: var(--c-fg-tertiary); border-radius: 50%; }
+
+  /* Chips row */
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 56px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px 10px 12px; border-radius: 999px;
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    color: var(--c-fg-secondary); font-size: 14px; font-weight: 500;
+  }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chip-c, var(--c-accent-400)); }
+
+  /* Shelves */
+  section.shelf { margin-bottom: 72px; }
+  .shelf-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .shelf-head h2 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; margin: 0;
+  }
+  .shelf-head .meta {
+    font-family: var(--font-mono); font-size: 12px; color: var(--c-fg-tertiary);
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+
+  .shelf-grid { display: grid; gap: 20px; }
+  .grid-cont { grid-template-columns: repeat(4, 1fr); }
+  .grid-posters { grid-template-columns: repeat(6, 1fr); }
+
+  /* Continue card */
+  .card-cont .thumb {
+    position: relative; aspect-ratio: 16/9;
+    border-radius: 18px; overflow: hidden;
+    background: linear-gradient(160deg, var(--bg-from, #2a1d14), var(--bg-to, #17100B));
+  }
+  .card-cont .thumb .resume-tag {
+    position: absolute; top: 12px; left: 12px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(14,9,6,0.7); backdrop-filter: blur(8px);
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-accent-200); letter-spacing: 0.12em; text-transform: uppercase;
+    border: 1px solid rgba(232,148,64,0.3);
+  }
+  .card-cont .thumb .progress {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 3px; background: rgba(14,9,6,0.6);
+  }
+  .card-cont .thumb .progress i {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--c-accent-400), var(--c-accent-200));
+    box-shadow: 0 0 8px rgba(232,148,64,0.6);
+  }
+  .card-cont .title-row { margin-top: 14px; display: flex; justify-content: space-between; gap: 12px; }
+  .card-cont .title-row .title { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+  .card-cont .title-row .remain { font-family: var(--font-mono); font-size: 12px; color: var(--c-fg-tertiary); }
+  .card-cont .sub { font-size: 13px; color: var(--c-fg-secondary); margin-top: 4px; }
+
+  /* Poster card */
+  .poster-card { position: relative; }
+  .poster {
+    position: relative; aspect-ratio: 2/3;
+    border-radius: 18px; overflow: hidden;
+    background: linear-gradient(160deg, var(--bg-from, #3a2a1e), var(--bg-to, #1f1611));
+    box-shadow: var(--sh-md);
+  }
+  .poster .ph { position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(247,232,210,0.05) 0 10px, transparent 10px 22px);
+  }
+  .poster .gradient { position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(14,9,6,0.92) 0%, rgba(14,9,6,0.35) 40%, transparent 65%); }
+  .poster .tag {
+    position: absolute; top: 12px; left: 12px; padding: 5px 9px; border-radius: 999px;
+    background: rgba(14,9,6,0.7); font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.1em; color: var(--c-accent-100); border: 1px solid var(--c-line-strong);
+  }
+  .poster .title {
+    position: absolute; left: 16px; right: 16px; bottom: 12px;
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 20px; line-height: 1.1; letter-spacing: -0.01em;
+  }
+  .poster-card .sub { margin-top: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--c-fg-tertiary); }
+
+
+  /* =================================================================
+     S K E L E T O N    (ember breathing)
+     Philosophy:
+      - No linear shimmer sweep.
+      - pulse opacity + scale, like embers in a fireplace.
+      - Each skeleton block has a stagger so the rhythm feels natural.
+      - A warm ember layer underneath hints at content warmth.
+     ================================================================= */
+
+  /* Real + skeleton live in the same DOM. data-mode on <body> switches. */
+  body[data-mode="skeleton"] .real { display: none !important; }
+  body[data-mode="real"]     .skel { display: none !important; }
+
+  /* Base ember — used as background on all skeletons */
+  .sk {
+    position: relative; overflow: hidden;
+    background: var(--c-bg-raised);
+    border-radius: 14px;
+  }
+  .sk::before {
+    /* ember glow — warm heart of the block */
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 70% at 30% 40%, rgba(232,148,64,0.22), transparent 62%),
+      radial-gradient(50% 60% at 75% 70%, rgba(196,107,40,0.18), transparent 60%);
+    animation: ember-breath 2.8s ease-in-out infinite;
+    opacity: 0.9;
+  }
+  .sk::after {
+    /* soft inner highlight */
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(160deg, rgba(247,232,210,0.04), transparent 70%);
+    pointer-events: none;
+  }
+  @keyframes ember-breath {
+    0%, 100% { opacity: 0.55; transform: scale(1);   filter: blur(0px);  }
+    50%      { opacity: 1.0;  transform: scale(1.04); filter: blur(1.5px); }
+  }
+
+  /* Stagger — so the page feels alive, not metronomic */
+  .sk.s1::before { animation-delay: 0s; }
+  .sk.s2::before { animation-delay: 0.35s; }
+  .sk.s3::before { animation-delay: 0.7s; }
+  .sk.s4::before { animation-delay: 1.05s; }
+  .sk.s5::before { animation-delay: 1.4s; }
+  .sk.s6::before { animation-delay: 1.75s; }
+
+  /* Text skeleton lines — same ember but flattened */
+  .sk-line {
+    position: relative; height: 14px; border-radius: 6px;
+    background: var(--c-bg-raised-2);
+    overflow: hidden; margin-bottom: 8px;
+  }
+  .sk-line::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(50% 120% at 30% 50%, rgba(232,148,64,0.28), transparent 70%);
+    animation: ember-breath 2.8s ease-in-out infinite;
+  }
+  .sk-line.w-60 { width: 60%; } .sk-line.w-80 { width: 80%; }
+  .sk-line.w-40 { width: 40%; } .sk-line.w-30 { width: 30%; }
+  .sk-line.tall { height: 22px; }
+  .sk-line.title { height: 40px; border-radius: 10px; }
+
+  .sk-pill {
+    display: inline-block; height: 36px; width: 120px;
+    border-radius: 999px; background: var(--c-bg-raised-2);
+    position: relative; overflow: hidden;
+  }
+  .sk-pill::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(40% 100% at 40% 50%, rgba(232,148,64,0.22), transparent 70%);
+    animation: ember-breath 2.8s ease-in-out infinite;
+  }
+
+  /* Skeleton hero */
+  .sk-hero {
+    height: 520px; border-radius: 28px; margin-bottom: 72px;
+    padding: 64px; display: flex; flex-direction: column; justify-content: flex-end;
+    gap: 20px;
+    background:
+      radial-gradient(70% 80% at 75% 35%, rgba(62,42,26,0.6), transparent 55%),
+      linear-gradient(160deg, #2a1d14 0%, #17100B 70%);
+    position: relative; overflow: hidden;
+  }
+  .sk-hero::before {
+    /* The whole hero breathes as one big ember */
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(50% 60% at 70% 40%, rgba(232,148,64,0.28), transparent 60%),
+      radial-gradient(40% 50% at 20% 80%, rgba(196,107,136,0.18), transparent 60%);
+    animation: ember-breath 3.2s ease-in-out infinite;
+  }
+  .sk-hero > * { position: relative; z-index: 1; }
+  .sk-hero .sk-pill { background: rgba(14,9,6,0.55); width: 220px; }
+  .sk-hero .sk-line { background: rgba(14,9,6,0.55); }
+
+  /* Skeleton chip */
+  .sk-chip {
+    width: 120px; height: 40px; border-radius: 999px;
+    background: var(--c-bg-raised);
+    position: relative; overflow: hidden;
+  }
+  .sk-chip::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(40% 100% at 40% 50%, rgba(232,148,64,0.2), transparent 70%);
+    animation: ember-breath 2.8s ease-in-out infinite;
+  }
+
+  /* Skeleton shelf title */
+  .sk-shelf-head { display: flex; justify-content: space-between; margin-bottom: 24px; align-items: center; }
+  .sk-shelf-head .sk-line.title { width: 340px; }
+  .sk-shelf-head .sk-line.meta  { width: 120px; height: 14px; }
+
+  /* Skeleton cards */
+  .sk-card-cont .sk-thumb {
+    aspect-ratio: 16/9; border-radius: 18px;
+    background: linear-gradient(160deg, #2a1d14, #17100B);
+    position: relative; overflow: hidden;
+  }
+  .sk-card-cont .sk-thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(60% 70% at 30% 40%, rgba(232,148,64,0.22), transparent 62%);
+    animation: ember-breath 2.8s ease-in-out infinite;
+  }
+  .sk-card-cont .sk-thumb::after {
+    /* fake progress bar shimmer at bottom */
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+    height: 3px; background: linear-gradient(90deg, var(--c-accent-500), transparent);
+    opacity: 0.5;
+    animation: progress-breath 2s ease-in-out infinite;
+  }
+  @keyframes progress-breath {
+    0%, 100% { opacity: 0.25; transform: scaleX(0.6); transform-origin: left; }
+    50%      { opacity: 0.75; transform: scaleX(1); }
+  }
+  .sk-card-cont .sk-lines { margin-top: 14px; }
+
+  .sk-poster .sk-thumb {
+    aspect-ratio: 2/3; border-radius: 18px;
+    background: linear-gradient(160deg, #2a1d14, #1f1611);
+    position: relative; overflow: hidden;
+  }
+  .sk-poster .sk-thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(50% 60% at 30% 30%, rgba(232,148,64,0.22), transparent 62%);
+    animation: ember-breath 2.8s ease-in-out infinite;
+  }
+  .sk-poster .sk-lines { margin-top: 10px; }
+
+  /* Mika spinning film reel — top-right, subtle, present on ALL skeleton variants */
+  .mika-loader {
+    position: fixed; top: 76px; right: 40px; z-index: 200;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 14px 10px 10px;
+    background: rgba(14,9,6,0.85); backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    box-shadow: var(--sh-md);
+    pointer-events: none;
+    animation: reel-fade-in 0.4s var(--ease-out) both;
+  }
+  @keyframes reel-fade-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .mika-loader .reel {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle at center, var(--c-bg-base) 22%, var(--c-accent-500) 24%, var(--c-accent-600) 55%, var(--c-accent-700) 100%);
+    position: relative;
+    animation: reel-spin 1.4s linear infinite;
+    box-shadow: inset 0 0 0 1.5px var(--c-accent-300), 0 0 10px rgba(232,148,64,0.4);
+  }
+  .mika-loader .reel::before, .mika-loader .reel::after {
+    content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--c-bg-base); top: 50%; left: 50%;
+  }
+  .mika-loader .reel::before { transform: translate(-50%, -50%) rotate(0deg) translateY(-11px); }
+  .mika-loader .reel::after  { transform: translate(-50%, -50%) rotate(60deg) translateY(-11px); }
+  .mika-loader .reel i {
+    position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--c-bg-base);
+    top: 50%; left: 50%;
+  }
+  .mika-loader .reel i:nth-child(1) { transform: translate(-50%, -50%) rotate(120deg) translateY(-11px); }
+  .mika-loader .reel i:nth-child(2) { transform: translate(-50%, -50%) rotate(180deg) translateY(-11px); }
+  .mika-loader .reel i:nth-child(3) { transform: translate(-50%, -50%) rotate(240deg) translateY(-11px); }
+  .mika-loader .reel i:nth-child(4) { transform: translate(-50%, -50%) rotate(300deg) translateY(-11px); }
+  @keyframes reel-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+  .mika-loader .label {
+    font-family: var(--font-mono); font-size: 11.5px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--c-accent-200);
+  }
+  .mika-loader .label .sub {
+    display: block; font-size: 10px; color: var(--c-fg-tertiary);
+    letter-spacing: 0.04em; text-transform: none; margin-top: 2px;
+  }
+
+
+  /* =================================================================
+     S P O T L I G H T      S E A R C H
+     ================================================================= */
+  .spot-backdrop {
+    position: fixed; inset: 0; z-index: 4000;
+    background: rgba(14,9,6,0.7);
+    backdrop-filter: blur(18px) saturate(1.1);
+    display: none;
+    animation: spot-fade 0.24s var(--ease-out);
+  }
+  .spot-backdrop.open { display: block; }
+  @keyframes spot-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .spot-shell {
+    position: relative;
+    width: min(820px, 92vw);
+    margin: 10vh auto 0;
+    background: linear-gradient(180deg, rgba(42,30,23,0.96), rgba(23,16,11,0.98));
+    border: 1px solid var(--c-line-strong);
+    border-radius: 28px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(232,148,64,0.12);
+    overflow: hidden;
+    animation: spot-rise 0.32s var(--ease-out);
+  }
+  @keyframes spot-rise {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .spot-shell::before {
+    /* subtle inner top glow */
+    content:''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(80% 40% at 50% 0%, rgba(232,148,64,0.16), transparent 70%);
+  }
+
+  /* Input row */
+  .spot-input-row {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; gap: 14px;
+    padding: 20px 20px 20px 22px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .spot-input-row .srch-ic { color: var(--c-accent-300); }
+  .spot-input-row input {
+    flex: 1; background: transparent; border: 0; outline: none;
+    color: var(--c-fg-primary); font-family: var(--font-display);
+    font-weight: 500; font-size: 28px; letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .spot-input-row input::placeholder { color: var(--c-fg-tertiary); }
+
+  .spot-input-row .mic {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center; color: var(--c-fg-secondary);
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    transition: all var(--dur-base) var(--ease-out);
+    position: relative;
+  }
+  .spot-input-row .mic:hover { color: var(--c-fg-primary); border-color: var(--c-line-strong); }
+  .spot-input-row .mic.listening {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    border-color: transparent;
+    animation: mic-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes mic-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(232,148,64,0.5); }
+    50%      { box-shadow: 0 0 0 12px rgba(232,148,64,0); }
+  }
+  .spot-input-row .esc-hint {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); padding: 4px 8px;
+    background: var(--c-bg-raised-2); border-radius: 6px;
+    border: 1px solid var(--c-line);
+  }
+
+  /* Body scroll area */
+  .spot-body {
+    max-height: min(600px, 70vh); overflow: auto;
+    padding: 10px 10px 14px;
+    position: relative; z-index: 1;
+  }
+  .spot-body::-webkit-scrollbar { width: 8px; }
+  .spot-body::-webkit-scrollbar-thumb { background: var(--c-bg-raised-3); border-radius: 4px; }
+
+  .spot-section {
+    padding: 10px 14px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .spot-section .lbl {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-fg-tertiary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .spot-section .lbl .i { color: var(--c-accent-300); display: grid; place-items: center; }
+  .spot-section .clr {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); cursor: pointer;
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .spot-section .clr:hover { color: var(--c-fg-primary); background: var(--c-bg-raised); }
+
+  /* Item row */
+  .spot-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .spot-item:hover, .spot-item.focused {
+    background: var(--c-bg-raised);
+  }
+  .spot-item.focused {
+    background: linear-gradient(90deg, rgba(232,148,64,0.14), rgba(232,148,64,0.06));
+    box-shadow: inset 3px 0 0 var(--c-accent-400);
+  }
+  .spot-item .thumb {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(160deg, var(--bg-from, #2a1d14), var(--bg-to, #17100B));
+    border: 1px solid var(--c-line);
+    flex-shrink: 0; display: grid; place-items: center;
+    position: relative; overflow: hidden;
+  }
+  .spot-item .thumb.poster {
+    width: 34px; height: 50px; border-radius: 8px;
+  }
+  .spot-item .thumb .ph {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(247,232,210,0.07) 0 6px, transparent 6px 14px);
+  }
+  .spot-item .thumb cm-icon { color: var(--c-fg-secondary); }
+  .spot-item .info { flex: 1; min-width: 0; }
+  .spot-item .info .title {
+    font-size: 15px; font-weight: 500; color: var(--c-fg-primary);
+    letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .spot-item .info .title em { font-style: normal; color: var(--c-accent-200); font-weight: 600; }
+  .spot-item .info .sub {
+    font-size: 12px; color: var(--c-fg-tertiary); margin-top: 2px;
+    display: flex; gap: 10px; align-items: center;
+    font-family: var(--font-mono);
+  }
+  .spot-item .info .sub .d { width: 3px; height: 3px; background: var(--c-fg-muted); border-radius: 50%; }
+  .spot-item .info .sub .match {
+    color: var(--c-accent-300); font-weight: 500;
+  }
+  .spot-item .kind-badge {
+    padding: 3px 8px; border-radius: 6px; font-family: var(--font-mono);
+    font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--c-bg-raised-2); color: var(--c-fg-secondary);
+    border: 1px solid var(--c-line);
+  }
+  .spot-item .kind-badge.movie   { color: var(--c-accent-200); border-color: rgba(232,148,64,0.3); }
+  .spot-item .kind-badge.series  { color: var(--c-caramel-300); border-color: rgba(184,134,74,0.3); }
+  .spot-item .kind-badge.person  { color: var(--c-info); border-color: rgba(196,168,120,0.3); }
+  .spot-item .kind-badge.coll    { color: #C46B88; border-color: rgba(196,107,136,0.3); }
+  .spot-item .enter-hint {
+    font-family: var(--font-mono); font-size: 10px;
+    color: var(--c-fg-tertiary); opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .spot-item.focused .enter-hint { opacity: 1; }
+
+  /* Recent row (simpler) */
+  .spot-recent {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 12px; border-radius: 12px; cursor: pointer;
+    color: var(--c-fg-secondary); font-size: 14px;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .spot-recent:hover { background: var(--c-bg-raised); color: var(--c-fg-primary); }
+  .spot-recent .t { flex: 1; }
+  .spot-recent .rm { opacity: 0; color: var(--c-fg-muted); }
+  .spot-recent:hover .rm { opacity: 1; }
+
+  /* Mood chip suggestions */
+  .spot-moods {
+    padding: 4px 14px 10px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .spot-mood {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px 8px 10px;
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    border-radius: 999px; font-size: 13px; color: var(--c-fg-secondary);
+    cursor: pointer; transition: all var(--dur-fast) var(--ease-out);
+  }
+  .spot-mood:hover { color: var(--c-fg-primary); background: var(--c-bg-raised-2); border-color: var(--c-line-strong); }
+  .spot-mood .ico {
+    width: 22px; height: 22px; border-radius: 8px;
+    background: rgba(232,148,64,0.15); display: grid; place-items: center;
+    color: var(--c-accent-200);
+  }
+
+  /* Mika recommendation block (inside spotlight) */
+  .spot-mika {
+    margin: 8px 10px 0;
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(232,148,64,0.12), rgba(14,9,6,0.4));
+    border: 1px solid rgba(232,148,64,0.22);
+    border-radius: 18px;
+    display: flex; gap: 14px; align-items: flex-start;
+    position: relative;
+  }
+  .spot-mika .mika-wrap { flex-shrink: 0; }
+  .spot-mika .mika { --mika-size: 72px; }
+  .spot-mika .talk { flex: 1; }
+  .spot-mika .talk .kicker {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--c-accent-300); margin-bottom: 4px;
+  }
+  .spot-mika .talk .say {
+    font-family: var(--font-display); font-weight: 500;
+    font-size: 16px; line-height: 1.3; letter-spacing: -0.01em;
+    color: var(--c-fg-primary);
+  }
+  .spot-mika .talk .say em { color: var(--c-accent-200); font-style: normal; font-weight: 600; }
+  .spot-mika .talk .tiny {
+    font-size: 12px; color: var(--c-fg-tertiary); margin-top: 6px;
+    display: flex; gap: 8px; align-items: center;
+  }
+
+  /* Footer chrome */
+  .spot-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; border-top: 1px solid var(--c-line);
+    position: relative; z-index: 1;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); letter-spacing: 0.04em;
+  }
+  .spot-foot .keys { display: flex; gap: 18px; }
+  .spot-foot .keys span { display: inline-flex; align-items: center; gap: 6px; }
+  .spot-foot .keys kbd {
+    background: var(--c-bg-raised-2); padding: 2px 6px; border-radius: 5px;
+    border: 1px solid var(--c-line); color: var(--c-fg-secondary);
+    font-family: inherit;
+  }
+  .spot-foot .brand { display: inline-flex; align-items: center; gap: 6px; }
+  .spot-foot .brand .d { width: 4px; height: 4px; background: var(--c-accent-400); border-radius: 50%; }
+
+  /* Empty state — the "no results" one */
+  .spot-empty {
+    padding: 40px 20px 32px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 14px;
+  }
+  .spot-empty .mika-wrap .mika { --mika-size: 120px; }
+  .spot-empty h3 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 24px; margin: 0; letter-spacing: -0.02em;
+  }
+  .spot-empty p { margin: 0; color: var(--c-fg-secondary); font-size: 14px; max-width: 44ch; }
+  .spot-empty .hint-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+
+  /* Voice listening overlay — full width visualiser */
+  .spot-voice-panel {
+    padding: 24px 20px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .spot-voice-panel .bars {
+    display: flex; align-items: flex-end; gap: 4px; height: 52px;
+  }
+  .spot-voice-panel .bars i {
+    width: 4px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--c-accent-200), var(--c-accent-500));
+    animation: bar-pulse 0.9s ease-in-out infinite;
+  }
+  .spot-voice-panel .bars i:nth-child(1) { height: 30%; animation-delay: -0.8s; }
+  .spot-voice-panel .bars i:nth-child(2) { height: 60%; animation-delay: -0.6s; }
+  .spot-voice-panel .bars i:nth-child(3) { height: 80%; animation-delay: -0.4s; }
+  .spot-voice-panel .bars i:nth-child(4) { height: 100%; animation-delay: -0.2s; }
+  .spot-voice-panel .bars i:nth-child(5) { height: 70%; animation-delay: 0s; }
+  .spot-voice-panel .bars i:nth-child(6) { height: 50%; animation-delay: -0.1s; }
+  .spot-voice-panel .bars i:nth-child(7) { height: 85%; animation-delay: -0.3s; }
+  .spot-voice-panel .bars i:nth-child(8) { height: 45%; animation-delay: -0.5s; }
+  .spot-voice-panel .bars i:nth-child(9) { height: 65%; animation-delay: -0.7s; }
+  .spot-voice-panel .bars i:nth-child(10){ height: 35%; animation-delay: -0.9s; }
+  @keyframes bar-pulse {
+    0%, 100% { transform: scaleY(0.6); opacity: 0.6; }
+    50%      { transform: scaleY(1.1); opacity: 1; }
+  }
+  .spot-voice-panel .hint {
+    color: var(--c-fg-secondary); font-size: 14px;
+  }
+  .spot-voice-panel .hint em { color: var(--c-accent-200); font-style: normal; font-weight: 600; }
+  .spot-voice-panel .cancel {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); padding: 6px 10px;
+    background: var(--c-bg-raised); border-radius: 999px;
+    border: 1px solid var(--c-line); cursor: pointer;
+  }
+</style>
+</head>
+<body data-mode="real">
+
+<!-- Demo bar — state switcher (floats at bottom, doesn't obscure header) -->
+<div class="demo-bar">
+  <button data-mode-btn="real" class="active">Обычное</button>
+  <button data-mode-btn="skeleton">Скелетон</button>
+  <div class="sep"></div>
+  <button id="openSpot"><cm-icon name="search" size="13"></cm-icon> Поиск</button>
+  <button data-spot-view="empty-start">Пусто</button>
+  <button data-spot-view="typing">Ввод</button>
+  <button data-spot-view="no-results">Нет рез.</button>
+  <button data-spot-view="listening">Голос</button>
+  <div class="tip">⌘ <kbd>K</kbd></div>
+</div>
+
+<!-- Mika film-reel loader (visible only in skeleton mode) -->
+<div class="mika-loader skel">
+  <div class="reel"><i></i><i></i><i></i><i></i></div>
+  <div class="label">Мика крутит плёнку<span class="sub">собираем тёплое кино…</span></div>
+</div>
+
+
+<!-- ====================== HEADER ====================== -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#">
+      <span class="mark"></span>
+      <span class="word">Mika<span class="dot"> </span>Watch</span>
+    </a>
+    <nav class="nav-links">
+      <a class="active">Главная</a>
+      <a>Фильмы</a>
+      <a>Сериалы</a>
+      <a>Мультфильмы</a>
+      <a>Моё</a>
+    </nav>
+    <div class="nav-right">
+      <button class="search-trigger" id="openSpot2">
+        <cm-icon name="search" size="16"></cm-icon>
+        <span>Искать фильм, жанр, режиссёра…</span>
+        <span class="kbd">⌘ K</span>
+      </button>
+      <button class="icon-btn"><cm-icon name="tv"></cm-icon></button>
+      <button class="icon-btn"><cm-icon name="bookmark"></cm-icon></button>
+      <div class="avatar">М</div>
+    </div>
+  </div>
+</header>
+
+<!-- ====================== MAIN — REAL ====================== -->
+<main class="main real">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="kick"><cm-icon name="sparkle" size="12"></cm-icon> выбор редакции · только на Mika Watch</div>
+    <h1>Радиомолчание<span class="amber">.</span></h1>
+    <div class="meta">
+      <span>2024</span><span class="d"></span>
+      <span>Драма</span><span class="d"></span>
+      <span>1 ч 48 мин</span><span class="d"></span>
+      <span>реж. Анна Седых</span>
+    </div>
+  </section>
+
+  <!-- Chips -->
+  <div class="chips">
+    <div class="chip"><span class="dot" style="--chip-c:#E89440"></span>Для вечера</div>
+    <div class="chip"><span class="dot" style="--chip-c:#C46B88"></span>Аниме</div>
+    <div class="chip"><span class="dot" style="--chip-c:#7BA05B"></span>Короткое</div>
+    <div class="chip"><span class="dot" style="--chip-c:#8A3A2A"></span>Триллеры</div>
+    <div class="chip"><span class="dot" style="--chip-c:#D8A85A"></span>Семейное</div>
+    <div class="chip"><span class="dot" style="--chip-c:#B8864A"></span>Документалки</div>
+    <div class="chip"><span class="dot" style="--chip-c:#6E7BA3"></span>Сай-фай</div>
+  </div>
+
+  <!-- Continue -->
+  <section class="shelf">
+    <div class="shelf-head">
+      <h2>Продолжить просмотр</h2>
+      <div class="meta">4 фильма</div>
+    </div>
+    <div class="shelf-grid grid-cont">
+      <div class="card-cont">
+        <div class="thumb" style="--bg-from:#2a1d14;">
+          <span class="resume-tag">сейчас · 42:17</span>
+          <div class="progress"><i style="width:38%"></i></div>
+        </div>
+        <div class="title-row"><div class="title">Радиомолчание</div><div class="remain">1:05 ост.</div></div>
+        <div class="sub">Драма · 2024</div>
+      </div>
+      <div class="card-cont">
+        <div class="thumb" style="--bg-from:#3c2a46;">
+          <span class="resume-tag">эп. 3 · 12:04</span>
+          <div class="progress"><i style="width:22%"></i></div>
+        </div>
+        <div class="title-row"><div class="title">Лунная станция</div><div class="remain">38 мин</div></div>
+        <div class="sub">Аниме · сезон 1</div>
+      </div>
+      <div class="card-cont">
+        <div class="thumb" style="--bg-from:#4a2418;">
+          <span class="resume-tag">вчера · 1:12</span>
+          <div class="progress"><i style="width:72%"></i></div>
+        </div>
+        <div class="title-row"><div class="title">Каменный сад</div><div class="remain">34 мин</div></div>
+        <div class="sub">Триллер · 2026</div>
+      </div>
+      <div class="card-cont">
+        <div class="thumb" style="--bg-from:#3b3118;">
+          <span class="resume-tag">эп. 2 · 24:18</span>
+          <div class="progress"><i style="width:55%"></i></div>
+        </div>
+        <div class="title-row"><div class="title">Маленький огонёк</div><div class="remain">20 мин</div></div>
+        <div class="sub">Мульт · сезон 2</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Posters -->
+  <section class="shelf">
+    <div class="shelf-head">
+      <h2>Новинки недели</h2>
+      <div class="meta">24 — 30 апреля</div>
+    </div>
+    <div class="shelf-grid grid-posters">
+      <div class="poster-card"><div class="poster" style="--bg-from:#8A3A2A;"><div class="ph"></div><div class="gradient"></div><div class="tag">новинка</div><div class="title">Каменный сад</div></div><div class="sub">2026 · триллер</div></div>
+      <div class="poster-card"><div class="poster" style="--bg-from:#C46B88;"><div class="ph"></div><div class="gradient"></div><div class="tag">anime</div><div class="title">Лунная станция</div></div><div class="sub">2025 · сериал</div></div>
+      <div class="poster-card"><div class="poster" style="--bg-from:#D8A85A;"><div class="ph"></div><div class="gradient"></div><div class="tag">семейное</div><div class="title">Маленький огонёк</div></div><div class="sub">2024 · мульт</div></div>
+      <div class="poster-card"><div class="poster" style="--bg-from:#6E7BA3;"><div class="ph"></div><div class="gradient"></div><div class="tag">сай-фай</div><div class="title">Северный сигнал</div></div><div class="sub">2026 · сай-фай</div></div>
+      <div class="poster-card"><div class="poster" style="--bg-from:#7BA05B;"><div class="ph"></div><div class="gradient"></div><div class="tag">doc</div><div class="title">Тени на воде</div></div><div class="sub">2025 · док.</div></div>
+      <div class="poster-card"><div class="poster" style="--bg-from:#B8864A;"><div class="ph"></div><div class="gradient"></div><div class="tag">драма</div><div class="title">Тихие двери</div></div><div class="sub">2025 · драма</div></div>
+    </div>
+  </section>
+</main>
+
+
+<!-- ====================== MAIN — SKELETON ====================== -->
+<main class="main skel">
+  <!-- Hero skeleton — breathes as one big ember -->
+  <section class="sk-hero">
+    <div class="sk-pill"></div>
+    <div class="sk-line title" style="width: 60%; background: rgba(14,9,6,0.55);"></div>
+    <div class="sk-line title" style="width: 44%; background: rgba(14,9,6,0.55);"></div>
+    <div style="display:flex; gap: 14px; margin-top: 8px;">
+      <div class="sk-pill" style="width: 96px; height: 28px;"></div>
+      <div class="sk-pill" style="width: 120px; height: 28px;"></div>
+      <div class="sk-pill" style="width: 80px; height: 28px;"></div>
+    </div>
+  </section>
+
+  <!-- Chip skeletons -->
+  <div class="chips" style="margin-bottom: 56px;">
+    <div class="sk-chip s1"></div>
+    <div class="sk-chip s2" style="width: 100px;"></div>
+    <div class="sk-chip s3"></div>
+    <div class="sk-chip s4" style="width: 110px;"></div>
+    <div class="sk-chip s5" style="width: 140px;"></div>
+    <div class="sk-chip s6" style="width: 90px;"></div>
+    <div class="sk-chip s1" style="width: 130px;"></div>
+  </div>
+
+  <!-- Continue shelf skeleton -->
+  <section class="shelf">
+    <div class="sk-shelf-head">
+      <div class="sk-line title"></div>
+      <div class="sk-line meta" style="margin: 0;"></div>
+    </div>
+    <div class="shelf-grid grid-cont">
+      <div class="sk-card-cont">
+        <div class="sk-thumb s1"></div>
+        <div class="sk-lines"><div class="sk-line w-80"></div><div class="sk-line w-40"></div></div>
+      </div>
+      <div class="sk-card-cont">
+        <div class="sk-thumb s2"></div>
+        <div class="sk-lines"><div class="sk-line w-60"></div><div class="sk-line w-40"></div></div>
+      </div>
+      <div class="sk-card-cont">
+        <div class="sk-thumb s3"></div>
+        <div class="sk-lines"><div class="sk-line w-80"></div><div class="sk-line w-30"></div></div>
+      </div>
+      <div class="sk-card-cont">
+        <div class="sk-thumb s4"></div>
+        <div class="sk-lines"><div class="sk-line w-60"></div><div class="sk-line w-40"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Poster shelf skeleton -->
+  <section class="shelf">
+    <div class="sk-shelf-head">
+      <div class="sk-line title" style="width: 260px;"></div>
+      <div class="sk-line meta" style="margin: 0;"></div>
+    </div>
+    <div class="shelf-grid grid-posters">
+      <div class="sk-poster"><div class="sk-thumb s1"></div><div class="sk-lines"><div class="sk-line w-80"></div><div class="sk-line w-40"></div></div></div>
+      <div class="sk-poster"><div class="sk-thumb s2"></div><div class="sk-lines"><div class="sk-line w-60"></div><div class="sk-line w-40"></div></div></div>
+      <div class="sk-poster"><div class="sk-thumb s3"></div><div class="sk-lines"><div class="sk-line w-80"></div><div class="sk-line w-30"></div></div></div>
+      <div class="sk-poster"><div class="sk-thumb s4"></div><div class="sk-lines"><div class="sk-line w-60"></div><div class="sk-line w-40"></div></div></div>
+      <div class="sk-poster"><div class="sk-thumb s5"></div><div class="sk-lines"><div class="sk-line w-80"></div><div class="sk-line w-40"></div></div></div>
+      <div class="sk-poster"><div class="sk-thumb s6"></div><div class="sk-lines"><div class="sk-line w-60"></div><div class="sk-line w-30"></div></div></div>
+    </div>
+  </section>
+</main>
+
+
+<!-- ====================== SPOTLIGHT SEARCH ====================== -->
+<div class="spot-backdrop" id="spot">
+  <div class="spot-shell" id="spotShell">
+    <!-- content injected by JS -->
+  </div>
+</div>
+
+
+<script>
+/* ========== MODE SWITCH ========== */
+document.querySelectorAll('[data-mode-btn]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const m = btn.getAttribute('data-mode-btn');
+    document.body.setAttribute('data-mode', m);
+    document.querySelectorAll('[data-mode-btn]').forEach(b => b.classList.toggle('active', b === btn));
+  });
+});
+
+/* ========== SPOTLIGHT ========== */
+const spot = document.getElementById('spot');
+const spotShell = document.getElementById('spotShell');
+
+const MOVIES = [
+  { k:'movie',  t:'Радиомолчание',       meta:'драма · 2024 · 1 ч 48', match:94, color:'#2a1d14' },
+  { k:'movie',  t:'Северный ветер',      meta:'драма · 2021 · 1 ч 52', match:88, color:'#3a2a1e' },
+  { k:'series', t:'Лунная станция',      meta:'аниме · 12 эп.',        match:91, color:'#C46B88' },
+  { k:'movie',  t:'Каменный сад',        meta:'триллер · 2026 · 2 ч 04', match:72, color:'#4a2418' },
+  { k:'movie',  t:'Тёплый ветер',        meta:'драма · 2023 · 1 ч 36', match:85, color:'#8A3A2A' },
+  { k:'movie',  t:'Поздний трамвай',     meta:'комедия · 2022 · 1 ч 28', match:79, color:'#D8A85A' },
+  { k:'series', t:'Солнечный класс',     meta:'аниме · сезон 2',        match:82, color:'#F0B168' },
+  { k:'movie',  t:'Письма с моря',       meta:'драма · 2020 · 1 ч 44', match:76, color:'#6E7BA3' },
+  { k:'person', t:'Анна Седых',          meta:'режиссёр · 4 фильма',    match:0,  color:'#7E5A2D' },
+  { k:'person', t:'Павел Лунин',         meta:'актёр · 12 ролей',       match:0,  color:'#8B7550' },
+  { k:'coll',   t:'Тёплые драмы на вечер', meta:'подборка · 18 фильмов', match:0,  color:'#A94C3A' },
+  { k:'coll',   t:'Короткое кино до 90 минут', meta:'подборка · 22 фильма', match:0,  color:'#7BA05B' },
+];
+
+const RECENT = [
+  'северный ветер',
+  'аниме 2025',
+  'анна седых',
+  'что-то тёплое на вечер',
+];
+
+const MOODS = [
+  { t:'что-то тёплое', ic:'popcorn' },
+  { t:'спокойное на вечер', ic:'clock' },
+  { t:'смешное, 90 минут', ic:'sparkle' },
+  { t:'как Ghibli', ic:'star' },
+  { t:'плакать', ic:'heart' },
+];
+
+let view = 'empty-start';  // empty-start | typing | no-results | listening
+let query = '';
+let focusIdx = 0;
+let recent = [...RECENT];
+
+function openSpot() {
+  spot.classList.add('open');
+  view = 'empty-start'; query = ''; focusIdx = 0;
+  renderSpot();
+  requestAnimationFrame(() => {
+    const inp = spotShell.querySelector('input');
+    inp && inp.focus();
+  });
+}
+function closeSpot() {
+  spot.classList.remove('open');
+}
+
+document.getElementById('openSpot').addEventListener('click', openSpot);
+document.getElementById('openSpot2').addEventListener('click', openSpot);
+document.querySelectorAll('[data-spot-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.getAttribute('data-spot-view');
+    openSpot();
+    setTimeout(() => {
+      view = v;
+      if (v === 'typing') { query = 'тёпл'; }
+      if (v === 'no-results') { query = 'квантовое путешествие во время'; }
+      renderSpot();
+    }, 20);
+  });
+});
+
+spot.addEventListener('click', (e) => { if (e.target === spot) closeSpot(); });
+
+document.addEventListener('keydown', (e) => {
+  const isK = e.key === 'k' || e.key === 'K' || e.key === 'л' || e.key === 'Л';
+  if ((e.metaKey || e.ctrlKey) && isK) {
+    e.preventDefault();
+    spot.classList.contains('open') ? closeSpot() : openSpot();
+    return;
+  }
+  if (!spot.classList.contains('open')) return;
+  if (e.key === 'Escape') { closeSpot(); return; }
+
+  // keyboard nav only when there are items
+  if (view === 'typing') {
+    const items = filterMovies();
+    if (e.key === 'ArrowDown') { e.preventDefault(); focusIdx = Math.min(focusIdx+1, items.length-1); renderSpot(true); }
+    if (e.key === 'ArrowUp')   { e.preventDefault(); focusIdx = Math.max(focusIdx-1, 0); renderSpot(true); }
+    if (e.key === 'Enter')     { e.preventDefault(); /* go to item */ closeSpot(); }
+  }
+});
+
+function filterMovies() {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return MOVIES.filter(m => m.t.toLowerCase().includes(q) || m.meta.toLowerCase().includes(q));
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const low = text.toLowerCase();
+  const lq = q.toLowerCase();
+  const i = low.indexOf(lq);
+  if (i < 0) return text;
+  return text.slice(0,i) + '<em>' + text.slice(i, i+q.length) + '</em>' + text.slice(i+q.length);
+}
+
+function thumbFor(item) {
+  const cls = item.k === 'movie' || item.k === 'series' ? 'poster' : '';
+  const style = `--bg-from:${item.color}; --bg-to:#17100B;`;
+  let inner = `<div class="ph"></div>`;
+  if (item.k === 'person') inner = `<cm-icon name="user" size="20"></cm-icon>`;
+  if (item.k === 'coll')   inner = `<cm-icon name="film" size="20"></cm-icon>`;
+  return `<div class="thumb ${cls}" style="${style}">${inner}</div>`;
+}
+
+function itemRow(item, idx, q) {
+  const kindLabel = {movie:'фильм', series:'сериал', person:'персона', coll:'подборка'}[item.k] || '';
+  const matchHtml = item.match > 0 ? `<span class="match">● ${item.match}% подходит</span><span class="d"></span>` : '';
+  return `
+    <div class="spot-item ${idx===focusIdx?'focused':''}" data-idx="${idx}">
+      ${thumbFor(item)}
+      <div class="info">
+        <div class="title">${highlight(item.t, q)}</div>
+        <div class="sub">${matchHtml}<span>${item.meta}</span></div>
+      </div>
+      <span class="kind-badge ${item.k}">${kindLabel}</span>
+      <span class="enter-hint">↵</span>
+    </div>`;
+}
+
+function renderSpot(skipFocus) {
+  // Input row + view-specific content
+  let inputRow = `
+    <div class="spot-input-row">
+      <span class="srch-ic"><cm-icon name="search" size="22"></cm-icon></span>
+      <input type="text" placeholder="Ищи фильм, человека или фразу — ‘что-то тёплое на вечер’" value="${query.replace(/"/g,'&quot;')}"/>
+      <button class="mic ${view==='listening'?'listening':''}" id="micBtn" title="Голосовой поиск">
+        <cm-icon name="${view==='listening'?'sparkle':'volume'}" size="18"></cm-icon>
+      </button>
+      <span class="esc-hint">ESC</span>
+    </div>`;
+
+  let body = '';
+  if (view === 'empty-start') {
+    // Mika prompt + recent + moods + suggestions
+    const mikaBlock = `
+      <div class="spot-mika">
+        <div class="mika-wrap"><div class="mika" data-state="wave" data-size="md"></div></div>
+        <div class="talk">
+          <div class="kicker">мика здесь</div>
+          <div class="say">Скажи, <em>какого настроения</em> тебе сегодня — я подберу. Можно словами или голосом.</div>
+          <div class="tiny">⌘K открывает поиск · ↑↓ выбор · ↵ смотреть</div>
+        </div>
+      </div>`;
+
+    const recentRows = recent.length ? recent.map((r,i) => `
+      <div class="spot-recent" data-recent="${i}">
+        <cm-icon name="clock" size="14"></cm-icon>
+        <span class="t">${r}</span>
+        <span class="rm" data-recent-rm="${i}"><cm-icon name="close" size="12"></cm-icon></span>
+      </div>`).join('') : '';
+
+    const moodsRow = `
+      <div class="spot-moods">
+        ${MOODS.map(m => `<div class="spot-mood" data-mood="${m.t}">
+          <span class="ico"><cm-icon name="${m.ic}" size="12"></cm-icon></span>${m.t}
+        </div>`).join('')}
+      </div>`;
+
+    const trendingRows = MOVIES.slice(0,3).map((m,i) => itemRow(m,-1,'')).join('');
+
+    body = `
+      ${mikaBlock}
+      ${recent.length ? `
+        <div class="spot-section">
+          <div class="lbl"><span class="i"><cm-icon name="clock" size="12"></cm-icon></span>Недавние запросы</div>
+          <span class="clr" id="clrRecent">очистить</span>
+        </div>
+        ${recentRows}` : ''}
+      <div class="spot-section">
+        <div class="lbl"><span class="i"><cm-icon name="sparkle" size="12"></cm-icon></span>Попробуй фразой</div>
+      </div>
+      ${moodsRow}
+      <div class="spot-section">
+        <div class="lbl"><span class="i"><cm-icon name="star" size="12"></cm-icon></span>Сейчас смотрят</div>
+      </div>
+      ${trendingRows}
+    `;
+  } else if (view === 'typing') {
+    const items = filterMovies();
+    focusIdx = Math.min(focusIdx, Math.max(items.length-1, 0));
+
+    if (items.length === 0) {
+      body = renderNoResults();
+    } else {
+      // Group by kind
+      const groups = {
+        movie:  { label:'Фильмы',      items: items.filter(i => i.k==='movie')  },
+        series: { label:'Сериалы',     items: items.filter(i => i.k==='series') },
+        person: { label:'Персоны',     items: items.filter(i => i.k==='person') },
+        coll:   { label:'Подборки',    items: items.filter(i => i.k==='coll')   },
+      };
+      let out = '';
+      let runningIdx = 0;
+      for (const key of ['movie','series','person','coll']) {
+        const g = groups[key];
+        if (!g.items.length) continue;
+        out += `<div class="spot-section"><div class="lbl">${g.label} · ${g.items.length}</div></div>`;
+        out += g.items.map(it => {
+          const row = itemRow(it, runningIdx, query);
+          runningIdx++;
+          return row;
+        }).join('');
+      }
+
+      // Mika recommendation at top if a movie found
+      let mikaTop = '';
+      const firstMovie = items.find(i => i.k === 'movie');
+      if (firstMovie) {
+        mikaTop = `
+          <div class="spot-mika">
+            <div class="mika-wrap"><div class="mika" data-state="excited" data-size="md"></div></div>
+            <div class="talk">
+              <div class="kicker">может, это</div>
+              <div class="say">По «<em>${query}</em>» я бы начал с <em>${firstMovie.t}</em>. ${firstMovie.match}% совпадение по твоим любимым.</div>
+              <div class="tiny">↵ чтобы смотреть · → подробнее</div>
+            </div>
+          </div>`;
+      }
+      body = mikaTop + out;
+    }
+  } else if (view === 'no-results') {
+    body = renderNoResults();
+  } else if (view === 'listening') {
+    body = `
+      <div class="spot-voice-panel">
+        <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="hint">Слушаю… скажи <em>что-то тёплое на вечер</em> или <em>аниме про космос</em></div>
+        <div class="cancel" id="voiceCancel">ESC отменить</div>
+      </div>
+      <div class="spot-section">
+        <div class="lbl"><span class="i"><cm-icon name="sparkle" size="12"></cm-icon></span>Пока слушаю, вот подсказки</div>
+      </div>
+      ${MOODS.slice(0,4).map(m => `<div class="spot-recent" data-mood="${m.t}">
+        <cm-icon name="${m.ic}" size="14"></cm-icon>
+        <span class="t">«${m.t}»</span>
+      </div>`).join('')}
+    `;
+  }
+
+  const foot = `
+    <div class="spot-foot">
+      <div class="keys">
+        <span><kbd>↑</kbd><kbd>↓</kbd> навигация</span>
+        <span><kbd>↵</kbd> открыть</span>
+        <span><kbd>ESC</kbd> закрыть</span>
+      </div>
+      <div class="brand"><span class="d"></span>Мика на связи</div>
+    </div>`;
+
+  spotShell.innerHTML = inputRow + `<div class="spot-body">${body}</div>` + foot;
+
+  // Bind input
+  const inp = spotShell.querySelector('input');
+  inp.addEventListener('input', (e) => {
+    query = e.target.value;
+    if (query.trim()) { view = 'typing'; focusIdx = 0; }
+    else view = 'empty-start';
+    renderSpot();
+    const after = spotShell.querySelector('input');
+    after && after.focus();
+    after && after.setSelectionRange(query.length, query.length);
+  });
+  // Preserve focus if scripted
+  if (!skipFocus) requestAnimationFrame(() => inp.focus());
+
+  // Mic
+  const mic = spotShell.querySelector('#micBtn');
+  mic && mic.addEventListener('click', () => {
+    view = (view === 'listening') ? 'empty-start' : 'listening';
+    renderSpot();
+  });
+  const vc = spotShell.querySelector('#voiceCancel');
+  vc && vc.addEventListener('click', () => { view = 'empty-start'; renderSpot(); });
+
+  // Recent
+  spotShell.querySelectorAll('[data-recent]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-recent-rm]')) return;
+      const i = +el.getAttribute('data-recent');
+      query = recent[i];
+      view = 'typing'; focusIdx = 0;
+      renderSpot();
+    });
+  });
+  spotShell.querySelectorAll('[data-recent-rm]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const i = +el.getAttribute('data-recent-rm');
+      recent.splice(i,1); renderSpot();
+    });
+  });
+  const clr = spotShell.querySelector('#clrRecent');
+  clr && clr.addEventListener('click', () => { recent = []; renderSpot(); });
+
+  // Moods
+  spotShell.querySelectorAll('[data-mood]').forEach(el => {
+    el.addEventListener('click', () => {
+      query = el.getAttribute('data-mood');
+      view = 'typing'; focusIdx = 0;
+      renderSpot();
+    });
+  });
+
+  // Item click -> close (demo)
+  spotShell.querySelectorAll('.spot-item[data-idx]').forEach(el => {
+    el.addEventListener('click', () => closeSpot());
+  });
+
+  // Scroll focused into view
+  const focused = spotShell.querySelector('.spot-item.focused');
+  if (focused) focused.scrollIntoView({ block:'nearest' });
+}
+
+function renderNoResults() {
+  return `
+    <div class="spot-empty">
+      <div class="mika-wrap"><div class="mika" data-state="sad" data-size="xl"></div></div>
+      <h3>Хм, ничего подходящего</h3>
+      <p>По запросу «<b>${query || 'тишина'}</b>» у меня пусто. Но я умею по настроению — попробуй так:</p>
+      <div class="hint-chips">
+        ${MOODS.map(m => `<div class="spot-mood" data-mood="${m.t}">
+          <span class="ico"><cm-icon name="${m.ic}" size="12"></cm-icon></span>${m.t}
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+</script>
+
+</body>
+</html>

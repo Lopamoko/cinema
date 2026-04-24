@@ -1,0 +1,72 @@
+/* ==========================================================================
+   Mika Watch — responsive breakpoints + device tokens
+
+   Breakpoints:
+     phone:    <  640px   (portrait phones)
+     tablet:   640–1023px (landscape phones, portrait tablets)
+     laptop:  1024–1439px (laptops, landscape tablets)
+     desktop:1440–1919px
+     tv:     >= 1920px    (actually controlled via data-platform="tv")
+   ========================================================================== */
+
+:root {
+  /* Layout — responsive paddings */
+  --page-pad-x: clamp(16px, 4vw, 40px);
+  --page-max:   1440px;
+
+  /* Fluid sizes, override the fixed ones used in prototype */
+  --fs-hero:    clamp(44px, 9vw, 108px);
+  --fs-h1:      clamp(32px, 5.5vw, 64px);
+  --fs-h2:      clamp(24px, 3.2vw, 36px);
+  --fs-h3:      clamp(20px, 2.2vw, 28px);
+
+  /* Shelf grids — default (desktop) */
+  --grid-cont-cols: 4;
+  --grid-posters-cols: 6;
+  --grid-editorial-cols: '1.4fr 1fr 1fr';
+
+  /* Hero */
+  --hero-h: 720px;
+  --hero-aside-w: 360px;
+}
+
+/* Tablet */
+@media (max-width: 1279px) {
+  :root {
+    --grid-cont-cols: 3;
+    --grid-posters-cols: 4;
+  }
+}
+
+/* Small tablet / landscape phone */
+@media (max-width: 1023px) {
+  :root {
+    --grid-cont-cols: 2;
+    --grid-posters-cols: 3;
+    --hero-h: auto;
+  }
+}
+
+/* Phone */
+@media (max-width: 639px) {
+  :root {
+    --grid-cont-cols: 2;
+    --grid-posters-cols: 2;
+    --page-pad-x: 16px;
+  }
+}
+
+/* Very large — TV */
+@media (min-width: 1920px) {
+  :root {
+    --page-max: 1760px;
+    --page-pad-x: 80px;
+    --grid-cont-cols: 4;
+    --grid-posters-cols: 6;
+  }
+}
+
+/* TV mode explicit override (via data-platform) */
+:root[data-platform="tv"] {
+  --page-pad-x: 80px;
+}

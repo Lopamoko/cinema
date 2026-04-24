@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mika Watch — Profile</title>
+<meta name="viewport" content="width=1600, initial-scale=1">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system/tokens.css">
+<script src="design-system/mika.js" defer></script>
+<style>
+  html, body { margin:0; padding:0; background:#f0eee9; font-family: var(--font-sans); }
+  * { box-sizing: border-box; }
+
+  /* ============================================================
+     PROFILE — "Уютная комната" layout
+     предметы на столе/полке, каждый — функциональный блок
+     ============================================================ */
+  .room {
+    width: 100%; height: 100%; position: relative;
+    color: var(--c-fg-primary);
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(140% 90% at 10% 0%, rgba(232,148,64,.10), transparent 55%),
+      radial-gradient(120% 80% at 90% 100%, rgba(169, 76, 58, .10), transparent 60%),
+      linear-gradient(180deg, #1b110b 0%, #140b07 40%, #0e0906 100%);
+    overflow: hidden;
+  }
+  /* wood grain grain-ish noise */
+  .room::before {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(circle at 23% 40%, rgba(247,232,210,.025) 1px, transparent 2px),
+      radial-gradient(circle at 70% 60%, rgba(247,232,210,.02) 1px, transparent 2px),
+      radial-gradient(circle at 50% 90%, rgba(247,232,210,.015) 1px, transparent 2px);
+    background-size: 80px 80px, 110px 110px, 140px 140px;
+    opacity:.5;
+  }
+
+  /* shared header */
+  .room-nav {
+    height: 72px;
+    display:flex; align-items:center; gap: 40px;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--c-line-soft);
+    position: relative; z-index: 2;
+  }
+  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--c-fg-primary); }
+  .logo .mark {
+    width: 32px; height: 32px; border-radius: 11px / 13px;
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    display: grid; place-items: center; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px rgba(200,100,20,0.35);
+  }
+  .logo .mark::before { content:''; width: 11px; height: 11px; border-radius: 4px; background: var(--c-bg-void); }
+  .logo .mark::after {
+    content:''; position:absolute; right: 5px; bottom: 5px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent-100);
+    box-shadow: 0 0 6px var(--c-accent-200);
+  }
+  .logo .word { font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: -0.03em; }
+  .logo .word .dot { color: var(--c-accent-400); }
+  .nav-links { display: flex; gap: 4px; align-items: center; }
+  .nav-links a { padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--c-fg-secondary); }
+  .nav-links a.active { color: var(--c-fg-primary); background: var(--c-bg-raised-2); }
+  .room-nav .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .nav-avatar {
+    width:38px; height:38px; border-radius: 14px / 16px;
+    background: linear-gradient(145deg, #D4A571, #7E5A2D);
+    border:1.5px solid var(--c-accent-400);
+    display:grid; place-items:center; color:#fff; font-weight:700; font-size:14px;
+    font-family: var(--font-display);
+  }
+
+  /* ==== page title ==== */
+  .room-title {
+    padding: 38px 40px 10px;
+    display:flex; align-items:flex-end; gap: 20px;
+  }
+  .room-title h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight:600;
+    font-size: 56px;
+    letter-spacing: -.025em;
+    line-height: 1;
+  }
+  .room-title .wave {
+    display:inline-block;
+    transform-origin: 70% 70%;
+    animation: wave 2.6s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%,60%,100% { transform: rotate(0); }
+    10% { transform: rotate(16deg); }
+    20% { transform: rotate(-8deg); }
+    30% { transform: rotate(18deg); }
+    40% { transform: rotate(-4deg); }
+    50% { transform: rotate(10deg); }
+  }
+  .room-title .sub {
+    color: var(--c-fg-secondary); font-size: 16px; padding-bottom: 8px;
+    max-width: 520px; line-height: 1.45;
+  }
+  .room-title .sub b { color: var(--c-accent-200); font-weight: 600; }
+
+  /* ==== main grid: the "room" ==== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 110px;
+    gap: 20px;
+    padding: 20px 40px 60px;
+    position: relative; z-index: 1;
+  }
+
+  /* base item = "предмет на полке" */
+  .item {
+    position: relative;
+    background: var(--c-bg-raised);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-xl);
+    padding: 22px;
+    overflow: hidden;
+    box-shadow: var(--sh-md);
+    display:flex; flex-direction: column;
+  }
+  .item .tag {
+    font-size: 10px; font-weight: 700; color: var(--c-fg-muted);
+    text-transform: uppercase; letter-spacing: .14em;
+    margin-bottom: 6px;
+  }
+  .item h3 {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight:600; font-size: 22px; letter-spacing: -.01em;
+    line-height: 1.1;
+  }
+  .item .hint {
+    position: absolute; top: 18px; right: 20px;
+    font-size: 11px; color: var(--c-fg-tertiary);
+    display:flex; align-items:center; gap: 6px;
+  }
+
+  /* =============================================================
+     PIECE 1 — ПРОФИЛЬ-КАРТОЧКА (seat of honour, верх-лево, 5×3)
+     ============================================================= */
+  .i-profile { grid-column: span 5; grid-row: span 3; padding: 0;
+    background:
+      radial-gradient(120% 90% at 30% 0%, rgba(232,148,64,.18), transparent 60%),
+      linear-gradient(160deg, #2a1c13 0%, #1a110a 100%);
+    border-color: rgba(232,148,64,.22);
+  }
+  .prof-inner { padding: 26px; display:flex; gap: 22px; height:100%; position:relative; }
+  .prof-mika { width: 200px; height: 220px; flex-shrink: 0; align-self: flex-end; margin-bottom: -8px; }
+  .prof-main { flex: 1; display:flex; flex-direction: column; padding-top: 6px; }
+  .prof-name {
+    font-family: var(--font-display); font-weight:600;
+    font-size: 40px; line-height: 1; letter-spacing: -.02em;
+  }
+  .prof-nick { font-size: 13px; color: var(--c-fg-tertiary); margin-top: 6px; font-family: var(--font-mono); }
+  .prof-plan {
+    margin-top: 14px;
+    display:inline-flex; align-items:center; gap: 8px;
+    padding: 6px 12px 6px 8px; border-radius: 999px;
+    background: rgba(232,148,64,.14); border: 1px solid rgba(232,148,64,.32);
+    color: var(--c-accent-200); font-size: 12px; font-weight: 600; width: fit-content;
+  }
+  .prof-plan .dot { width:6px; height:6px; border-radius:50%; background: var(--c-accent-300); box-shadow: 0 0 6px var(--c-accent-300); }
+  .prof-plan .sep { width:1px; height:12px; background: rgba(232,148,64,.4); margin: 0 2px; }
+  .prof-mood {
+    margin-top: auto;
+    padding: 12px 14px; border-radius: var(--r-lg);
+    background: rgba(247,232,210,.04);
+    border: 1px solid var(--c-line);
+    font-size: 13px; color: var(--c-fg-secondary); line-height: 1.45;
+  }
+  .prof-mood b { color: var(--c-accent-200); font-weight: 600; }
+  .prof-actions { margin-top: 14px; display:flex; gap: 8px; }
+  .btn {
+    display:inline-flex; align-items:center; gap: 6px;
+    padding: 9px 14px; border-radius: 12px;
+    font-size: 13px; font-weight: 600;
+    border: 1px solid var(--c-line); background: var(--c-bg-raised-2);
+    color: var(--c-fg-primary); cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--c-accent-500); color: var(--c-fg-on-accent); border-color: transparent;
+    box-shadow: 0 6px 16px rgba(200,100,20,.35), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .btn.ghost { background: transparent; }
+
+  /* =============================================================
+     PIECE 2 — СЕМЕЙНЫЙ АЛЬБОМ (верх-право, 7×3) — мульти-профили
+     ============================================================= */
+  .i-family { grid-column: span 7; grid-row: span 3;
+    background:
+      repeating-linear-gradient(135deg, rgba(247,232,210,.012) 0 2px, transparent 2px 14px),
+      linear-gradient(160deg, #1F1611 0%, #17100B 100%);
+  }
+  .fam-head { display:flex; align-items:baseline; gap: 12px; margin-bottom: 14px; }
+  .fam-head h3 { margin: 0; }
+  .fam-head .count { color: var(--c-fg-tertiary); font-size: 13px; }
+  .fam-head .manage { margin-left:auto; font-size: 12px; color: var(--c-accent-300); font-weight:600; cursor:pointer; }
+
+  .fam-row { display:flex; gap: 14px; flex: 1; }
+  .fam-card {
+    flex: 1; min-width: 0;
+    background: var(--c-bg-raised-2);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    padding: 14px;
+    display:flex; flex-direction: column; align-items: center; gap: 8px;
+    position: relative;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .fam-card.active {
+    border-color: var(--c-accent-400);
+    background: linear-gradient(160deg, rgba(232,148,64,.15), rgba(23,16,11,.6));
+    box-shadow: 0 0 0 1px var(--c-accent-400), 0 10px 24px rgba(200,100,20,.25);
+  }
+  .fam-card .av {
+    width: 68px; height: 68px;
+    border-radius: 18px / 22px;
+    display:grid; place-items:center;
+    color: #fff; font-family: var(--font-display); font-weight:600; font-size: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .fam-card.active .av::after {
+    content:''; position:absolute; inset:-4px; border-radius: 22px / 26px;
+    border: 2px solid var(--c-accent-300);
+    animation: ring 2.4s ease-in-out infinite;
+  }
+  @keyframes ring { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.05); opacity: .5; } }
+  .fam-card .nm {
+    font-family: var(--font-display); font-weight: 600; font-size: 15px;
+  }
+  .fam-card .rl { font-size: 10px; color: var(--c-fg-tertiary); text-transform: uppercase; letter-spacing: .1em; }
+  .fam-card .rl.kid { color: var(--c-genre-kids); }
+  .fam-card.add { border-style: dashed; background: transparent; color: var(--c-fg-tertiary); justify-content:center; cursor:pointer; }
+  .fam-card.add .av { background: rgba(247,232,210,.05); border:1px dashed var(--c-line-strong); font-size: 26px; color: var(--c-fg-tertiary); }
+
+  .fam-foot {
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--c-line-soft);
+    display:flex; gap: 20px; font-size: 12px; color: var(--c-fg-secondary);
+  }
+  .fam-foot span b { color: var(--c-fg-primary); font-family: var(--font-mono); font-weight: 500; }
+
+  /* =============================================================
+     PIECE 3 — РАДИОЛАМПА (Mika-тон) — 3×3
+     ============================================================= */
+  .i-lamp { grid-column: span 3; grid-row: span 3;
+    background: radial-gradient(60% 50% at 50% 30%, rgba(232,148,64,.15), transparent 70%), var(--c-bg-raised);
+  }
+  .lamp-stage {
+    flex: 1; position: relative; display:flex; align-items:center; justify-content:center;
+    margin: 4px -4px 12px;
+  }
+  .lamp-bulb {
+    width: 140px; height: 170px;
+    position: relative;
+    filter: drop-shadow(0 0 30px rgba(232,148,64,.45));
+  }
+  .lamp-glass {
+    position:absolute; inset: 6px 10px 28px 10px;
+    border-radius: 60% 60% 40% 40% / 55% 55% 45% 45%;
+    background:
+      radial-gradient(60% 50% at 50% 35%, rgba(255,230,180,.9), rgba(232,148,64,.35) 55%, rgba(126,56,8,.2) 100%);
+    border: 1px solid rgba(247,232,210,.15);
+    overflow: hidden;
+  }
+  .lamp-filament {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width: 40px; height: 70px;
+    background:
+      linear-gradient(180deg, transparent 4%, #FFD98A 4% 8%, transparent 8% 14%, #FFD98A 14% 18%, transparent 18% 24%, #FFD98A 24% 28%, transparent 28% 34%, #FFD98A 34% 38%, transparent 38% 44%, #FFD98A 44% 48%, transparent 48%);
+    border-left: 1.5px solid #FFD98A;
+    border-right: 1.5px solid #FFD98A;
+    border-radius: 4px;
+    animation: flicker 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px #FFD98A);
+  }
+  @keyframes flicker {
+    0%,100% { opacity: 1; }
+    45% { opacity: .9; }
+    48% { opacity: .6; }
+    50% { opacity: 1; }
+  }
+  .lamp-base {
+    position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    width: 70px; height: 36px;
+    background: linear-gradient(180deg, #5E4C3E, #2A1E17);
+    border-radius: 6px;
+    border: 1px solid rgba(247,232,210,.12);
+  }
+  .lamp-base::before {
+    content:''; position:absolute; inset: 4px 6px 18px;
+    border: 1px solid rgba(247,232,210,.15);
+    border-radius: 3px;
+  }
+  .lamp-tones {
+    display:flex; justify-content:space-between; gap: 4px;
+    padding: 4px 0;
+  }
+  .lamp-tones button {
+    flex: 1; padding: 7px 4px;
+    background: transparent; border: 1px solid var(--c-line);
+    color: var(--c-fg-tertiary);
+    border-radius: 10px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .lamp-tones button.on {
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    border-color: transparent;
+    box-shadow: 0 4px 10px rgba(200,100,20,.35);
+  }
+  .lamp-mute {
+    margin-top: 10px;
+    display:flex; align-items:center; gap: 10px;
+    padding: 10px 12px; border-radius: 12px;
+    background: rgba(247,232,210,.04);
+    border: 1px solid var(--c-line);
+    font-size: 12px; color: var(--c-fg-secondary);
+  }
+  .lamp-mute .sw {
+    margin-left:auto; width: 34px; height: 20px; border-radius: 999px;
+    background: var(--c-bg-raised-3); position: relative; border: 1px solid var(--c-line-strong);
+  }
+  .lamp-mute .sw::after {
+    content:''; position:absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--c-fg-secondary);
+  }
+
+  /* =============================================================
+     PIECE 4 — СТАТИСТИКА: «ТЕРМОМЕТР» + график — 6×3
+     ============================================================= */
+  .i-stats { grid-column: span 6; grid-row: span 3; }
+  .st-head { display:flex; align-items:baseline; gap: 12px; margin-bottom: 16px; }
+  .st-head h3 { margin:0; }
+  .st-seg {
+    margin-left:auto; display:inline-flex; gap: 2px; padding: 3px;
+    background: var(--c-bg-raised-2); border: 1px solid var(--c-line);
+    border-radius: 999px;
+  }
+  .st-seg button {
+    padding: 6px 14px; border: 0; background: transparent;
+    color: var(--c-fg-tertiary); font-size: 12px; font-weight: 600; cursor:pointer;
+    border-radius: 999px;
+  }
+  .st-seg button.on {
+    background: var(--c-accent-500); color: var(--c-fg-on-accent);
+  }
+  .st-row { display:flex; gap: 18px; flex: 1; }
+  .st-left { width: 200px; display:flex; flex-direction: column; gap: 8px; }
+  .st-hours {
+    font-family: var(--font-display); font-weight:600;
+    font-size: 54px; line-height: 1; letter-spacing: -.03em;
+    color: var(--c-accent-200);
+  }
+  .st-hours .unit { font-size: 18px; color: var(--c-fg-secondary); margin-left: 4px; }
+  .st-delta {
+    display:inline-flex; align-items:center; gap: 4px;
+    font-size: 12px; color: var(--c-success); font-weight: 600;
+  }
+  .st-delta.down { color: var(--c-danger); }
+  .st-kv { margin-top: 4px; display:flex; flex-direction: column; gap: 6px; }
+  .st-kv .r { display:flex; justify-content:space-between; font-size: 12px; color: var(--c-fg-secondary); }
+  .st-kv .r b { color: var(--c-fg-primary); font-family: var(--font-mono); font-weight: 500; }
+
+  .st-chart { flex: 1; position: relative; display:flex; align-items:flex-end; gap: 6px; padding-bottom: 20px; }
+  .st-bar {
+    flex: 1; background: linear-gradient(180deg, var(--c-accent-300), var(--c-accent-600));
+    border-radius: 4px 4px 2px 2px;
+    position: relative;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.2);
+    min-width: 4px;
+  }
+  .st-bar.peak {
+    background: linear-gradient(180deg, #FBE9CE, var(--c-accent-400));
+  }
+  .st-bar::after {
+    content: attr(data-d);
+    position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 10px; color: var(--c-fg-muted);
+  }
+  .st-bar .v {
+    position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 10px; color: var(--c-accent-200);
+    opacity: 0;
+  }
+  .st-bar.peak .v { opacity: 1; }
+
+  /* genre split row */
+  .st-genres { margin-top: 16px; display:flex; gap: 4px; height: 10px; border-radius: 999px; overflow: hidden; border: 1px solid var(--c-line); }
+  .st-genres > span { display: block; }
+  .st-genres-l {
+    margin-top: 8px; display:flex; flex-wrap:wrap; gap: 12px;
+    font-size: 11px; color: var(--c-fg-secondary);
+  }
+  .st-genres-l .sw { display:inline-block; width: 8px; height: 8px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+  /* =============================================================
+     PIECE 5 — ВИТРИНА СТИКЕРОВ (achievements shelf) — 12×3
+     ============================================================= */
+  .i-stick { grid-column: span 12; grid-row: span 3; padding: 0;
+    background: linear-gradient(180deg, #1F1611 0%, #170F0A 100%);
+  }
+  .sh-wrap { padding: 22px 28px; display:flex; flex-direction: column; height: 100%; }
+  .sh-head { display:flex; align-items:baseline; gap: 12px; margin-bottom: 16px; }
+  .sh-head h3 { margin:0; }
+  .sh-head .caption { color: var(--c-fg-tertiary); font-size: 13px; }
+  .sh-head .score {
+    margin-left:auto;
+    display:flex; align-items:baseline; gap: 6px;
+    font-family: var(--font-display); font-weight: 600;
+  }
+  .sh-head .score b { font-size: 28px; color: var(--c-accent-200); letter-spacing: -.02em; }
+  .sh-head .score .t { font-size: 13px; color: var(--c-fg-secondary); font-weight: 500; }
+
+  .sh-grid {
+    flex: 1; display: grid;
+    grid-template-columns: repeat(8, 1fr); gap: 14px;
+  }
+  .stk {
+    position: relative;
+    background: var(--c-bg-raised-2);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    padding: 14px 12px 12px;
+    display:flex; flex-direction: column; align-items: center;
+    text-align: center;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .stk.earned {
+    background: linear-gradient(160deg, rgba(232,148,64,.16), rgba(23,16,11,.6));
+    border-color: rgba(232,148,64,.38);
+    box-shadow: 0 8px 18px rgba(200,100,20,.2);
+  }
+  .stk.earned:hover { transform: translateY(-2px) rotate(-1.5deg); }
+  .stk .badge {
+    width: 64px; height: 64px;
+    display:grid; place-items:center;
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .stk.earned .badge::before {
+    content:''; position:absolute; inset:-4px; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(232,148,64,.4), transparent 60%);
+    animation: spin 6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .stk.locked .badge { opacity: .4; filter: grayscale(.3); }
+  .stk .name {
+    font-family: var(--font-display); font-weight: 600; font-size: 13px; line-height: 1.15;
+    letter-spacing: -.005em;
+  }
+  .stk .cond {
+    font-size: 10px; color: var(--c-fg-tertiary); margin-top: 4px;
+    line-height: 1.3; min-height: 24px;
+  }
+  .stk .prog {
+    margin-top: 8px; width: 100%; height: 4px; border-radius: 999px;
+    background: var(--c-bg-raised-3); overflow: hidden;
+  }
+  .stk .prog > span {
+    display:block; height: 100%;
+    background: linear-gradient(90deg, var(--c-accent-300), var(--c-accent-500));
+    border-radius: 999px;
+  }
+  .stk.earned .prog > span { background: linear-gradient(90deg, #FBE9CE, var(--c-accent-400)); }
+  .stk .pct {
+    font-family: var(--font-mono); font-size: 10px; color: var(--c-fg-tertiary);
+    margin-top: 4px;
+  }
+  .stk .new {
+    position:absolute; top: -6px; right: -6px;
+    padding: 2px 6px; border-radius: 999px;
+    background: var(--c-accent-500); color: var(--c-fg-on-accent);
+    font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    box-shadow: 0 4px 8px rgba(200,100,20,.4);
+  }
+  .stk .tape {
+    position:absolute; top: -6px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+    width: 42px; height: 12px;
+    background: rgba(247,232,210,.18);
+    border: 1px dashed rgba(247,232,210,.25);
+    border-radius: 2px;
+  }
+
+  /* =============================================================
+     PIECE 6 — ПЛЁНКА ГОДА (timeline film) — 12×3
+     нелинейная лента с вехами просмотра
+     ============================================================= */
+  .i-film { grid-column: span 12; grid-row: span 3;
+    padding: 0;
+    background: linear-gradient(180deg, #0E0906 0%, #140B07 100%);
+  }
+  .film-wrap { padding: 22px 28px; display:flex; flex-direction: column; height: 100%; }
+  .film-head { display:flex; align-items:baseline; gap: 12px; margin-bottom: 16px; }
+  .film-head h3 { margin: 0; }
+  .film-head .cap { color: var(--c-fg-tertiary); font-size: 13px; }
+  .film-head .year-seg {
+    margin-left:auto; font-family: var(--font-mono); font-size: 12px; color: var(--c-fg-tertiary);
+    display:flex; gap: 12px; align-items:center;
+  }
+  .film-head .year-seg b { color: var(--c-accent-200); }
+
+  .film-strip {
+    flex: 1;
+    background: #0a0604;
+    border: 1px solid var(--c-line);
+    border-radius: 14px;
+    position: relative;
+    display:flex; align-items:stretch;
+    overflow: hidden;
+    padding: 14px 0;
+  }
+  /* top/bottom sprocket holes */
+  .film-strip::before, .film-strip::after {
+    content:''; position:absolute; left:0; right:0; height: 10px;
+    background-image: radial-gradient(circle, #1a100a 2.5px, transparent 3px);
+    background-size: 18px 10px;
+    background-position: 9px center;
+  }
+  .film-strip::before { top: 0; }
+  .film-strip::after { bottom: 0; }
+
+  .film-track {
+    flex: 1; display:flex; align-items: center; gap: 0; padding: 0 24px;
+    position: relative;
+  }
+  .film-track::before {
+    content:''; position:absolute; left: 0; right: 0; top: 50%;
+    height: 1px; background: rgba(247,232,210,.08);
+  }
+  .frame {
+    position: relative;
+    flex: 0 0 auto;
+    margin-right: 8px;
+    display:flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .frame .poster {
+    width: 72px; height: 98px; border-radius: 6px;
+    box-shadow: var(--sh-md);
+    border: 1px solid rgba(247,232,210,.1);
+    position: relative; overflow: hidden;
+  }
+  .frame .poster .t {
+    position: absolute; left:4px; right:4px; bottom: 3px;
+    font-family: var(--font-display); font-weight: 600; font-size: 8px;
+    color:#fff; text-shadow: 0 1px 2px rgba(0,0,0,.9);
+    text-align: center; line-height: 1.1;
+  }
+  .frame .lbl {
+    font-family: var(--font-mono); font-size: 9px; color: var(--c-fg-muted);
+    text-transform: uppercase; letter-spacing: .08em;
+  }
+  .frame.small .poster { width: 42px; height: 58px; opacity: .5; }
+  .frame.milestone {
+    padding: 0 16px;
+    align-self: flex-start; margin-top: 14px;
+  }
+  .frame.milestone .poster {
+    width: 120px; height: 150px;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 14px 32px rgba(0,0,0,.55), 0 0 0 3px rgba(232,148,64,.4);
+  }
+  .frame.milestone .label {
+    margin-top: 6px;
+    font-family: var(--font-display); font-weight: 600; font-size: 12px;
+    color: var(--c-accent-200); letter-spacing: -.005em;
+    display:flex; flex-direction: column; align-items:center;
+  }
+  .frame.milestone .label small { color: var(--c-fg-tertiary); font-family: var(--font-mono); font-size: 9px; margin-top:2px; }
+  .frame.mika {
+    align-self: stretch; justify-content: center;
+    padding: 0 14px;
+  }
+  .frame.mika .bubble {
+    background: rgba(232,148,64,.14);
+    border: 1px dashed rgba(232,148,64,.35);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 11px; color: var(--c-accent-200); max-width: 140px; line-height: 1.35;
+    text-align: center;
+    position: relative;
+  }
+  .frame.mika .bubble b { color: var(--c-fg-primary); font-family: var(--font-display); font-weight: 600; }
+
+  .film-foot {
+    margin-top: 12px;
+    display:flex; align-items:center; gap: 16px;
+    font-size: 11px; color: var(--c-fg-tertiary);
+    font-family: var(--font-mono);
+  }
+  .film-foot .k { color: var(--c-fg-primary); }
+  .film-foot .act { margin-left:auto; display:flex; gap: 8px; }
+
+  /* =============================================================
+     PIECE 7 — ПОДПИСКА (билет/ключ) — 5×3
+     ============================================================= */
+  .i-sub { grid-column: span 5; grid-row: span 3; padding: 0; overflow: visible; }
+  .ticket {
+    position: relative;
+    height: 100%;
+    background:
+      radial-gradient(120% 100% at 20% 0%, rgba(232,148,64,.22), transparent 60%),
+      linear-gradient(160deg, #2a1c13 0%, #1a110a 100%);
+    border: 1px solid rgba(232,148,64,.32);
+    border-radius: var(--r-xl);
+    padding: 22px;
+    display:flex; flex-direction: column;
+    overflow: hidden;
+  }
+  /* perforation */
+  .ticket::before, .ticket::after {
+    content:''; position:absolute;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #0e0906;
+    border: 1px solid var(--c-line);
+    top: 50%; transform: translateY(-50%);
+    z-index: 2;
+  }
+  .ticket::before { left: -11px; }
+  .ticket::after { right: -11px; }
+
+  .sub-top { display:flex; align-items:baseline; gap: 12px; }
+  .sub-top h3 { margin:0; }
+  .sub-top .badge-plan {
+    margin-left:auto;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--c-accent-500); color: var(--c-fg-on-accent);
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  }
+  .sub-price {
+    margin-top: 14px;
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 40px; line-height: 1; letter-spacing: -.02em;
+  }
+  .sub-price .per { font-size: 14px; color: var(--c-fg-tertiary); margin-left: 4px; font-weight: 500; }
+  .sub-next {
+    margin-top: 6px; font-size: 12px; color: var(--c-fg-secondary);
+  }
+  .sub-next b { color: var(--c-accent-200); font-weight: 600; }
+
+  .sub-bonus {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: var(--r-lg);
+    background: rgba(247,232,210,.04);
+    border: 1px dashed var(--c-line-strong);
+    font-size: 12px; color: var(--c-fg-secondary);
+    line-height: 1.45;
+  }
+  .sub-bonus b { color: var(--c-fg-primary); }
+  .sub-actions { margin-top: auto; display:flex; gap: 8px; padding-top: 18px; }
+
+  /* =============================================================
+     PIECE 8 — УСТРОЙСТВА (connected) — 4×3
+     ============================================================= */
+  .i-dev { grid-column: span 4; grid-row: span 3; }
+  .dv-list { display:flex; flex-direction: column; gap: 8px; flex: 1; }
+  .dv {
+    display:flex; align-items:center; gap: 12px;
+    padding: 10px 12px; border-radius: 12px;
+    background: var(--c-bg-raised-2); border: 1px solid var(--c-line);
+  }
+  .dv.active {
+    border-color: rgba(123, 160, 91, .5);
+    background: linear-gradient(160deg, rgba(123,160,91,.1), var(--c-bg-raised-2));
+  }
+  .dv .ic {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(247,232,210,.05);
+    display:grid; place-items:center; color: var(--c-fg-secondary);
+  }
+  .dv .nm { font-weight: 500; font-size: 13px; }
+  .dv .loc { font-size: 11px; color: var(--c-fg-tertiary); font-family: var(--font-mono); }
+  .dv .lc { margin-left: auto; font-size: 11px; color: var(--c-fg-tertiary); }
+  .dv.active .lc { color: var(--c-success); font-weight: 600; }
+  .dv .x { color: var(--c-fg-muted); margin-left: 8px; cursor:pointer; }
+
+  .dv-foot {
+    margin-top: 10px; padding-top: 12px;
+    border-top: 1px solid var(--c-line-soft);
+    display:flex; justify-content:space-between; align-items:center;
+    font-size: 11px; color: var(--c-fg-tertiary);
+  }
+  .dv-foot .end {
+    color: var(--c-danger); font-weight: 600; cursor:pointer;
+    text-transform: uppercase; letter-spacing: .08em; font-size: 10px;
+  }
+
+  /* =============================================================
+     PIECE 9 — НАСТРОЙКИ ВОСПРОИЗВЕДЕНИЯ — 7×3
+     ============================================================= */
+  .i-play { grid-column: span 7; grid-row: span 3; }
+  .pl-grid {
+    flex: 1; display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: min-content;
+    gap: 12px;
+  }
+  .pl-row {
+    padding: 12px 14px;
+    background: var(--c-bg-raised-2);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    display:flex; flex-direction: column; gap: 6px;
+  }
+  .pl-row .lbl { font-size: 10px; color: var(--c-fg-tertiary); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+  .pl-row .val { font-family: var(--font-display); font-weight:600; font-size: 16px; letter-spacing: -.005em; }
+  .pl-row .val small { color: var(--c-fg-tertiary); font-weight: 500; font-family: var(--font-sans); font-size: 11px; margin-left: 4px; }
+  .pl-row.toggle { flex-direction: row; align-items:center; gap: 10px; }
+  .pl-row.toggle > div { flex: 1; }
+  .sw {
+    width: 38px; height: 22px; border-radius: 999px;
+    background: var(--c-bg-raised-3); position: relative; border: 1px solid var(--c-line-strong);
+    flex-shrink: 0;
+  }
+  .sw::after {
+    content:''; position:absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--c-fg-secondary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .sw.on { background: var(--c-accent-500); border-color: transparent; }
+  .sw.on::after { left: 18px; background: #fff; }
+
+  /* =============================================================
+     PIECE 10 — РОДИТЕЛЬСКИЙ РЕЖИМ (ключ + PIN) — 5×3
+     ============================================================= */
+  .i-kids { grid-column: span 5; grid-row: span 3;
+    background:
+      radial-gradient(100% 70% at 50% 0%, rgba(216,168,90,.14), transparent 70%),
+      linear-gradient(160deg, #2a1c13 0%, #17100B 100%);
+    border-color: rgba(216,168,90,.22);
+  }
+  .kid-head { display:flex; align-items:center; gap: 12px; margin-bottom: 14px; }
+  .kid-head .icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(160deg, #EED1A8, #B8864A);
+    display:grid; place-items:center;
+    font-size: 22px;
+  }
+  .kid-head h3 { margin: 0; }
+  .kid-head .s { font-size: 12px; color: var(--c-fg-tertiary); margin-top: 2px; }
+
+  .pin-dots { display:flex; gap: 10px; justify-content: center; padding: 14px 0; }
+  .pin-dots .d {
+    width: 36px; height: 44px; border-radius: 10px;
+    background: rgba(247,232,210,.04);
+    border: 1px solid var(--c-line-strong);
+    display:grid; place-items:center;
+    font-family: var(--font-mono); font-size: 20px; font-weight: 600;
+    color: var(--c-fg-primary);
+  }
+  .pin-dots .d.on {
+    background: linear-gradient(160deg, rgba(216,168,90,.3), rgba(168,108,40,.2));
+    border-color: var(--c-caramel-300);
+  }
+  .pin-dots .d.on::before {
+    content:'•'; font-size: 28px; line-height: 1;
+  }
+  .pin-dots .d.cur {
+    border-color: var(--c-accent-400);
+    box-shadow: 0 0 0 2px rgba(232,148,64,.2);
+  }
+
+  .kid-opts { display:flex; flex-direction: column; gap: 8px; }
+  .kid-opt {
+    display:flex; align-items:center; gap: 10px;
+    padding: 10px 12px; border-radius: 12px;
+    background: rgba(247,232,210,.04);
+    border: 1px solid var(--c-line);
+    font-size: 13px;
+  }
+  .kid-opt .l { flex: 1; }
+  .kid-opt .v { color: var(--c-fg-secondary); font-family: var(--font-mono); font-size: 11px; }
+
+  /* =============================================================
+     PIECE 11 — "POSTIT" — Мика-заметка — 3×2
+     ============================================================= */
+  .i-note { grid-column: span 3; grid-row: span 2;
+    background:
+      repeating-linear-gradient(180deg, rgba(247,232,210,.05) 0 1px, transparent 1px 22px),
+      linear-gradient(160deg, #2d1f16 0%, #1b110a 100%);
+    transform: rotate(-1deg);
+  }
+  .note-head { display:flex; align-items:center; gap: 8px; margin-bottom: 10px; }
+  .note-head .av {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: linear-gradient(160deg, #F0B168, #A64E0D);
+    position: relative;
+  }
+  .note-head .av::before, .note-head .av::after {
+    content:''; position:absolute; top: 12px; width: 5px; height: 6px; border-radius: 2px;
+    background: #17100B;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.8);
+  }
+  .note-head .av::before { left: 9px; }
+  .note-head .av::after { right: 9px; }
+  .note-head strong { font-family: var(--font-display); font-weight: 600; font-size: 14px; }
+  .note-head span { font-size: 11px; color: var(--c-fg-tertiary); margin-left: auto; font-family: var(--font-mono); }
+  .note-body {
+    font-size: 13px; color: var(--c-fg-secondary); line-height: 1.5;
+  }
+  .note-body b { color: var(--c-fg-primary); }
+  .note-body em { color: var(--c-accent-200); font-style: normal; font-weight: 600; }
+
+  /* =============================================================
+     PIECE 12 — ПРИВАТНОСТЬ / ДАННЫЕ — 4×2
+     ============================================================= */
+  .i-priv { grid-column: span 4; grid-row: span 2; }
+  .priv-list { display:flex; flex-direction: column; gap: 8px; flex: 1; }
+  .priv-row {
+    display:flex; align-items:center; gap: 12px;
+    padding: 9px 10px; border-radius: 10px;
+    font-size: 13px; color: var(--c-fg-primary);
+  }
+  .priv-row:hover { background: var(--c-bg-raised-2); }
+  .priv-row .ic { color: var(--c-fg-tertiary); }
+  .priv-row .chev { margin-left:auto; color: var(--c-fg-muted); }
+
+  /* =============================================================
+     PIECE 13 — УВЕДОМЛЕНИЯ — 5×2
+     ============================================================= */
+  .i-not { grid-column: span 5; grid-row: span 2; }
+  .not-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; }
+  .not-row {
+    display:flex; align-items:center; gap: 10px;
+    padding: 10px 12px; border-radius: 12px;
+    background: var(--c-bg-raised-2); border: 1px solid var(--c-line);
+  }
+  .not-row .l { flex:1; font-size: 13px; }
+  .not-row .s { font-size: 10px; color: var(--c-fg-tertiary); display:block; margin-top: 2px; }
+
+  /* ==== mini footer ==== */
+  .room-foot {
+    padding: 30px 40px 40px;
+    border-top: 1px solid var(--c-line-soft);
+    display: flex; justify-content:space-between;
+    font-size: 12px; color: var(--c-fg-tertiary);
+    font-family: var(--font-mono);
+  }
+  .room-foot .danger { color: var(--c-danger); cursor:pointer; }
+
+  /* ============================================================
+     MOBILE variant
+     ============================================================ */
+  .mph { width:100%; height:100%; background: var(--c-bg-base); color: var(--c-fg-primary);
+    font-family: var(--font-sans); overflow: hidden; position:relative;
+    display:flex; flex-direction: column;
+  }
+  .mph-nav {
+    padding: 56px 20px 14px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .mph-nav .back {
+    width:38px; height:38px; border-radius:12px;
+    background: var(--c-bg-raised); border:1px solid var(--c-line);
+    display:grid; place-items:center; color: var(--c-fg-secondary);
+  }
+  .mph-nav h2 { margin:0; font-family: var(--font-display); font-weight:600; font-size:22px; }
+  .mph-nav .more {
+    margin-left:auto; width:38px; height:38px; border-radius:12px;
+    display:grid; place-items:center; color: var(--c-fg-secondary);
+  }
+
+  .mph-scroll { flex:1; overflow:hidden; padding: 0 18px 20px; }
+
+  .mph-hero {
+    background:
+      radial-gradient(120% 90% at 30% 0%, rgba(232,148,64,.18), transparent 60%),
+      linear-gradient(160deg, #2a1c13 0%, #1a110a 100%);
+    border: 1px solid rgba(232,148,64,.22);
+    border-radius: var(--r-xl);
+    padding: 20px; margin-bottom: 14px;
+    display:flex; gap: 16px; align-items:center;
+  }
+  .mph-hero .mi { width: 90px; height: 100px; flex-shrink:0; }
+  .mph-hero .name { font-family: var(--font-display); font-weight:600; font-size: 24px; letter-spacing: -.01em; line-height: 1; }
+  .mph-hero .nick { font-size: 11px; color: var(--c-fg-tertiary); margin-top: 4px; font-family: var(--font-mono); }
+  .mph-hero .plan {
+    margin-top: 10px; display:inline-flex; padding: 5px 10px; border-radius: 999px;
+    background: rgba(232,148,64,.14); border: 1px solid rgba(232,148,64,.3);
+    color: var(--c-accent-200); font-size: 11px; font-weight:600; align-items:center; gap: 6px;
+  }
+  .mph-hero .plan::before { content:''; width:5px; height:5px; border-radius:50%; background: var(--c-accent-300); }
+
+  .mph-kpi { display:flex; gap: 8px; margin-bottom: 14px; }
+  .mph-kpi .b {
+    flex: 1; padding: 12px; border-radius: var(--r-lg);
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+  }
+  .mph-kpi .v { font-family: var(--font-display); font-weight:600; font-size: 22px; letter-spacing: -.01em; color: var(--c-accent-200); }
+  .mph-kpi .l { font-size: 10px; color: var(--c-fg-tertiary); text-transform: uppercase; letter-spacing: .1em; margin-top: 2px; }
+
+  .mph-section { margin-bottom: 14px; padding: 14px 16px; border-radius: var(--r-lg);
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+  }
+  .mph-section h4 {
+    margin: 0 0 10px; font-family: var(--font-display); font-weight:600; font-size: 15px;
+    display:flex; align-items:baseline; gap: 8px;
+  }
+  .mph-section h4 .c { margin-left:auto; font-size: 11px; color: var(--c-accent-300); font-weight: 600; }
+  .mph-row {
+    display:flex; align-items:center; gap: 12px; padding: 8px 0;
+    font-size: 13px;
+  }
+  .mph-row .ic {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: rgba(247,232,210,.05);
+    display:grid; place-items:center; color: var(--c-fg-secondary);
+    flex-shrink:0;
+  }
+  .mph-row .l { flex: 1; }
+  .mph-row .l b { font-weight: 500; }
+  .mph-row .v { color: var(--c-fg-tertiary); font-size: 11px; font-family: var(--font-mono); }
+  .mph-row + .mph-row { border-top: 1px solid var(--c-line-soft); }
+
+  .mph-stk-strip {
+    display:flex; gap: 10px; overflow:hidden; padding-bottom: 4px;
+  }
+  .mph-stk-strip .s {
+    flex: 0 0 86px; padding: 12px 8px; border-radius: var(--r-lg);
+    background: linear-gradient(160deg, rgba(232,148,64,.16), rgba(23,16,11,.6));
+    border: 1px solid rgba(232,148,64,.38);
+    display:flex; flex-direction: column; align-items: center; gap: 6px;
+    text-align: center;
+  }
+  .mph-stk-strip .s.locked { background: var(--c-bg-raised-2); border-color: var(--c-line); opacity: .6; }
+  .mph-stk-strip .s .nm { font-family: var(--font-display); font-weight: 600; font-size: 10px; line-height: 1.2; }
+  .mph-stk-strip .s .pct { font-size: 9px; color: var(--c-fg-tertiary); font-family: var(--font-mono); }
+
+  /* ============================================================
+     SUB states (ticket)
+     ============================================================ */
+  .ticket.trial { border-color: rgba(216,168,90,.35);
+    background:
+      radial-gradient(120% 100% at 20% 0%, rgba(216,168,90,.22), transparent 60%),
+      linear-gradient(160deg, #2a1f13 0%, #1a140a 100%);
+  }
+  .ticket.trial .badge-plan { background: var(--c-warning); color: #2a1f13; }
+  .ticket.expired { border-color: rgba(212,90,60,.35);
+    background:
+      radial-gradient(120% 100% at 20% 0%, rgba(212,90,60,.2), transparent 60%),
+      linear-gradient(160deg, #2a140b 0%, #1a0a07 100%);
+  }
+  .ticket.expired .badge-plan { background: var(--c-danger); color: #fff; }
+
+  /* ============================================================
+     Annotation pills on canvas
+     ============================================================ */
+  .anno {
+    position:absolute; font-family: var(--font-mono); font-size: 10px;
+    color:#7a6a58; letter-spacing:.04em;
+    text-transform: uppercase;
+    padding: 4px 8px; border-radius: 4px;
+    background: rgba(254,244,168,.7);
+    border: 1px dashed rgba(120,100,70,.3);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="profile-parts.jsx"></script>
+
+</body>
+</html>

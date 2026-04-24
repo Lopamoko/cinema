@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mika Watch — mobile drawer</title>
+<meta name="viewport" content="width=1600, initial-scale=1">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system/tokens.css">
+<script src="design-system/mika.js" defer></script>
+<style>
+  html, body { margin:0; padding:0; background:#f0eee9; font-family: var(--font-sans); }
+  * { box-sizing: border-box; }
+
+  /* ---------- Phone frame adjustments ---------- */
+  .phone-screen { background: var(--c-bg-base); color: var(--c-fg-primary); width:100%; height:100%;
+    position:relative; overflow:hidden; font-family: var(--font-sans); }
+
+  /* ==== Mobile home (closed state background) ==== */
+  .m-top {
+    display:flex; align-items:center; gap:12px;
+    padding: 58px 18px 14px;
+  }
+  .m-burger {
+    width:42px; height:42px; border-radius:14px;
+    background: var(--c-bg-raised); border:1px solid var(--c-line);
+    display:grid; place-items:center; cursor:pointer;
+    box-shadow: var(--sh-sm);
+  }
+  .m-burger .lines { display:flex; flex-direction:column; gap:4px; }
+  .m-burger .lines span {
+    display:block; width:18px; height:2px; border-radius:2px;
+    background: var(--c-fg-primary);
+  }
+  .m-burger .lines span:nth-child(2) { width:13px; }
+  .m-burger .lines span:nth-child(3) { width:16px; }
+
+  .m-logo { display:flex; align-items:center; gap:8px; }
+  .m-logo .mark {
+    width:28px; height:28px; border-radius: 10px / 12px;
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    display:grid; place-items:center; position:relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 4px 10px rgba(200,100,20,.35);
+  }
+  .m-logo .mark::before { content:''; width:9px; height:9px; border-radius:3px; background: var(--c-bg-void); }
+  .m-logo .mark::after {
+    content:''; position:absolute; right:4px; bottom:4px;
+    width:4px; height:4px; border-radius:50%; background: var(--c-accent-100);
+    box-shadow: 0 0 4px var(--c-accent-200);
+  }
+  .m-logo .word { font-family: var(--font-display); font-weight:600; font-size:19px; letter-spacing:-.03em; color: var(--c-fg-primary); }
+  .m-logo .word .dot { color: var(--c-accent-400); }
+
+  .m-avatar {
+    margin-left:auto; width:40px; height:40px; border-radius: 14px / 16px;
+    background: linear-gradient(145deg, #D4A571, #7E5A2D);
+    border:1.5px solid var(--c-accent-400);
+    position:relative; display:grid; place-items:center;
+    color:#fff; font-weight:700; font-size:15px; font-family: var(--font-display);
+  }
+  .m-avatar::after {
+    content:''; position:absolute; right:-2px; bottom:-2px;
+    width:12px; height:12px; border-radius:50%;
+    background: var(--c-accent-300); border:2px solid var(--c-bg-base);
+  }
+
+  /* search pill */
+  .m-search {
+    margin: 4px 18px 18px;
+    display:flex; align-items:center; gap:10px;
+    height:46px; padding: 0 16px;
+    background: var(--c-bg-raised); border:1px solid var(--c-line);
+    border-radius: 999px; color: var(--c-fg-tertiary); font-size:14px;
+  }
+  .m-search svg { flex-shrink:0; }
+  .m-search .mic { margin-left:auto; width:28px; height:28px; border-radius:50%;
+    background: var(--c-bg-raised-2); display:grid; place-items:center; }
+
+  /* hero squircle banner */
+  .m-hero {
+    margin: 0 18px 22px; position:relative; border-radius: var(--r-xl); overflow:hidden;
+    height: 220px;
+    background:
+      radial-gradient(120% 80% at 30% 30%, rgba(232,148,64,.35), transparent 55%),
+      radial-gradient(80% 60% at 80% 80%, rgba(169, 76, 58, .35), transparent 60%),
+      linear-gradient(160deg, #3a211a, #1f120c);
+    box-shadow: var(--sh-md);
+    border: 1px solid var(--c-line);
+  }
+  .m-hero::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.06) 1px, transparent 2px),
+      radial-gradient(circle at 70% 60%, rgba(255,255,255,.05) 1px, transparent 2px),
+      radial-gradient(circle at 40% 80%, rgba(255,255,255,.04) 1px, transparent 2px);
+    background-size: 40px 40px, 55px 55px, 70px 70px;
+    opacity: .7;
+  }
+  .m-hero-badge {
+    position:absolute; top:14px; left:14px;
+    display:inline-flex; align-items:center; gap:6px;
+    padding:5px 10px; border-radius:999px;
+    background: rgba(23,16,11,0.6); backdrop-filter: blur(8px);
+    border:1px solid var(--c-line-strong);
+    color: var(--c-accent-200); font-size:11px; font-weight:600;
+    text-transform: uppercase; letter-spacing: .08em;
+  }
+  .m-hero-badge::before { content:''; width:6px; height:6px; border-radius:50%; background: var(--c-accent-300); box-shadow:0 0 6px var(--c-accent-300); }
+  .m-hero-title {
+    position:absolute; left:18px; right:18px; bottom:70px;
+    font-family: var(--font-display); font-weight:600; font-size:30px; line-height:1.05;
+    letter-spacing:-.02em; color: var(--c-fg-primary); text-wrap: balance;
+  }
+  .m-hero-meta {
+    position:absolute; left:18px; right:18px; bottom:52px;
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; color: var(--c-fg-secondary);
+  }
+  .m-hero-meta .dot { width:3px; height:3px; border-radius:50%; background: var(--c-fg-muted); }
+  .m-hero-cta {
+    position:absolute; left:18px; right:18px; bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .m-hero-cta .play {
+    flex:1; height:40px; border-radius: 14px;
+    background: var(--c-accent-500); color: var(--c-fg-on-accent);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-weight:600; font-size:14px;
+    box-shadow: 0 6px 18px rgba(200,100,20,.4), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .m-hero-cta .sec {
+    width:40px; height:40px; border-radius:14px;
+    background: rgba(23,16,11,0.55); backdrop-filter: blur(8px);
+    border:1px solid var(--c-line-strong);
+    display:grid; place-items:center; color: var(--c-fg-primary);
+  }
+
+  /* shelf title */
+  .m-shelf-h {
+    display:flex; align-items:baseline; padding: 0 18px 10px;
+  }
+  .m-shelf-h h3 { margin:0; font-family: var(--font-display); font-weight:600; font-size:19px; letter-spacing:-.01em; }
+  .m-shelf-h .more { margin-left:auto; font-size:12px; color: var(--c-accent-300); font-weight:600; }
+
+  .m-shelf {
+    display:flex; gap:10px; padding: 0 18px 22px;
+    overflow:hidden;
+  }
+  .m-poster {
+    flex:0 0 112px; height:158px; border-radius: var(--r-lg); overflow:hidden; position:relative;
+    box-shadow: var(--sh-sm); border:1px solid var(--c-line);
+  }
+  .m-poster .bg { position:absolute; inset:0; }
+  .m-poster .t { position:absolute; left:8px; right:8px; bottom:6px;
+    font-family: var(--font-display); font-weight:600; font-size:11px; color:#fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  }
+  .m-poster .pct {
+    position:absolute; top:8px; right:8px;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(23,16,11,.75); backdrop-filter: blur(6px);
+    color: var(--c-accent-200); font-size:10px; font-weight:700;
+  }
+
+  /* bottom tab bar */
+  .m-tabs {
+    position:absolute; left:10px; right:10px; bottom:32px;
+    height:64px;
+    background: rgba(23,16,11,.85); backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border:1px solid var(--c-line-strong);
+    border-radius: 22px;
+    display:flex; align-items:center; justify-content:space-around;
+    box-shadow: 0 12px 36px rgba(0,0,0,.5);
+    z-index: 5;
+  }
+  .m-tab {
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    color: var(--c-fg-tertiary); font-size:10px; font-weight:500;
+    padding:8px 10px; min-width:56px;
+  }
+  .m-tab.active { color: var(--c-accent-300); }
+  .m-tab .ic {
+    width:26px; height:26px; display:grid; place-items:center;
+  }
+
+  /* ==== Drawer (open state) ==== */
+  .scrim {
+    position:absolute; inset:0; z-index:40;
+    background: rgba(8, 5, 3, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .drawer {
+    position:absolute; top:0; bottom:0; left:0; z-index:50;
+    width: 320px;
+    background: linear-gradient(180deg, #1C1209 0%, #140B07 60%, #0E0906 100%);
+    border-right: 1px solid var(--c-line-strong);
+    box-shadow: 24px 0 60px rgba(0,0,0,.6);
+    display:flex; flex-direction:column;
+    border-top-right-radius: 34px;
+    border-bottom-right-radius: 34px;
+    overflow:hidden;
+  }
+  .drawer::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(60% 50% at 80% 0%, rgba(232,148,64,.18), transparent 70%),
+      radial-gradient(50% 40% at 0% 100%, rgba(169, 76, 58, .14), transparent 70%);
+    pointer-events:none;
+  }
+
+  /* drawer header */
+  .dr-head {
+    position:relative;
+    padding: 52px 20px 10px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .dr-close {
+    margin-left:auto;
+    width:36px; height:36px; border-radius:12px;
+    background: rgba(247,232,210,.06); border:1px solid var(--c-line);
+    display:grid; place-items:center; color: var(--c-fg-secondary);
+  }
+
+  .dr-profile {
+    position:relative;
+    margin: 2px 20px 10px;
+    padding: 12px 14px 12px 12px;
+    border-radius: var(--r-xl);
+    background: linear-gradient(160deg, rgba(232,148,64,.14), rgba(169,76,58,.08));
+    border: 1px solid rgba(232,148,64,.22);
+    display:flex; align-items:center; gap:14px;
+  }
+  .dr-profile .mika-wrap {
+    width:46px; height:46px; flex-shrink:0; position:relative;
+  }
+  .dr-profile .name {
+    font-family: var(--font-display); font-weight:600; font-size:16px; letter-spacing:-.01em;
+    color: var(--c-fg-primary); line-height:1.1;
+  }
+  .dr-profile .sub {
+    margin-top:2px; font-size:11px; color: var(--c-fg-secondary); line-height:1.3;
+  }
+  .dr-profile .sub b { color: var(--c-accent-200); font-weight:600; }
+  .dr-profile .chev {
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    color: var(--c-fg-tertiary);
+  }
+
+  /* drawer sections */
+  .dr-scroll {
+    position:relative;
+    flex:1; overflow:hidden; padding-bottom: 20px;
+  }
+  .dr-section-h {
+    font-size:10px; font-weight:700; color: var(--c-fg-muted);
+    text-transform: uppercase; letter-spacing: .14em;
+    padding: 10px 22px 4px;
+  }
+  .dr-item {
+    display:flex; align-items:center; gap:12px;
+    padding: 7px 20px;
+    color: var(--c-fg-primary);
+    font-size:14px; font-weight:500;
+    position:relative;
+  }
+  .dr-item .ic {
+    width:32px; height:32px; border-radius:10px;
+    background: rgba(247,232,210,.05);
+    display:grid; place-items:center;
+    color: var(--c-fg-secondary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .dr-item .meta { margin-left:auto; font-size:11px; color: var(--c-fg-tertiary); font-family: var(--font-mono); }
+  .dr-item.active {
+    color: var(--c-fg-primary);
+  }
+  .dr-item.active::before {
+    content:''; position:absolute; left:0; top:6px; bottom:6px;
+    width:3px; border-radius: 0 3px 3px 0;
+    background: var(--c-accent-400);
+    box-shadow: 0 0 10px var(--c-accent-glow);
+  }
+  .dr-item.active .ic {
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: 0 4px 12px rgba(200,100,20,.35), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+
+  .dr-foot {
+    position:relative;
+    padding: 10px 20px 28px;
+    border-top:1px solid var(--c-line-soft);
+  }
+  .dr-mika-tip {
+    display:flex; gap:10px; align-items:flex-start;
+    padding: 10px 12px;
+    border-radius: var(--r-lg);
+    background: rgba(247,232,210,.04);
+    border:1px solid var(--c-line);
+    font-size:11px; color: var(--c-fg-secondary); line-height:1.35;
+  }
+  .dr-mika-tip .avatar {
+    width:28px; height:28px; border-radius: 10px;
+    background: linear-gradient(160deg, #F0B168, #A64E0D);
+    display:grid; place-items:center; flex-shrink:0;
+    font-size: 14px;
+  }
+  .dr-mika-tip .avatar::before {
+    content:''; width:6px; height:6px; border-radius:50%;
+    background: #1A0F07;
+    box-shadow: 6px 0 0 #1A0F07;
+    position:relative; left:-3px;
+  }
+  .dr-mika-tip b { color: var(--c-accent-200); font-weight:600; }
+  .dr-foot .ver {
+    text-align:center; margin-top:8px;
+    font-family: var(--font-mono); font-size:10px; color: var(--c-fg-muted);
+  }
+  .dr-foot .ver b { color: var(--c-fg-tertiary); font-weight: 500; }
+
+  /* drawer status bar — small version over drawer for top-left */
+
+  /* Mika tiny face for profile card — two eyes + little shape */
+  .mika-tiny {
+    width:100%; height:100%; border-radius: 16px / 18px;
+    background: radial-gradient(120% 90% at 50% 30%, #F0B168, #DE7A22 60%, #A64E0D);
+    position:relative; box-shadow: inset 0 -6px 10px rgba(0,0,0,.2), 0 6px 14px rgba(0,0,0,.3);
+  }
+  .mika-tiny::before, .mika-tiny::after {
+    content:''; position:absolute; top:36%; width:8px; height:11px; border-radius:3px;
+    background: #1A0F07;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.8), 0 0 0 1.5px #F7EFE4;
+  }
+  .mika-tiny::before { left: 22%; }
+  .mika-tiny::after { right: 22%; }
+  .mika-tiny .mouth {
+    position:absolute; left:50%; transform:translateX(-50%); bottom:22%;
+    width:11px; height:6px; border-radius: 0 0 8px 8px;
+    background: #1A0F07;
+  }
+  .mika-tiny .tuft {
+    position:absolute; top:-4px; right:8px;
+    width:10px; height:10px; border-radius:50%;
+    background: #B8864A;
+    box-shadow: inset 0 -2px 0 #7E5A2D;
+  }
+
+  /* -- annotation pills on the canvas -- */
+  .anno {
+    position:absolute; font-family: var(--font-mono); font-size: 10px;
+    color:#7a6a58; letter-spacing:.04em;
+    text-transform: uppercase;
+    padding: 4px 8px; border-radius: 4px;
+    background: rgba(254,244,168,.7);
+    border: 1px dashed rgba(120,100,70,.3);
+    white-space: nowrap;
+    z-index: 5;
+  }
+  .anno::after {
+    content:''; position:absolute;
+    width: 18px; height: 1px;
+    background: rgba(120,100,70,.4);
+    top: 50%;
+  }
+  .anno.left::after { left: -18px; }
+  .anno.right::after { right: -18px; }
+
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+
+<script type="text/babel">
+  const { useState } = React;
+
+  // ─── Icons (stroke, 22px) ────────────────────────────────────
+  const SvgIcon = ({ d, size = 22, fill = 'none', stroke = 'currentColor', sw = 1.6, children }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+      {d ? <path d={d}/> : children}
+    </svg>
+  );
+  const IcHome    = () => <SvgIcon><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2z"/></SvgIcon>;
+  const IcFilm    = () => <SvgIcon><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></SvgIcon>;
+  const IcSeries  = () => <SvgIcon><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M8 3l4 3 4-3"/></SvgIcon>;
+  const IcToon    = () => <SvgIcon><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1 1.5 2.5 2 3.5 2s2.5-.5 3.5-2"/></SvgIcon>;
+  const IcHeart   = () => <SvgIcon><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></SvgIcon>;
+  const IcSearch  = () => <SvgIcon><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></SvgIcon>;
+  const IcPlay    = () => <SvgIcon><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></SvgIcon>;
+  const IcPlus    = () => <SvgIcon><path d="M12 5v14M5 12h14"/></SvgIcon>;
+  const IcClose   = () => <SvgIcon><path d="M6 6l12 12M18 6L6 18"/></SvgIcon>;
+  const IcChev    = () => <SvgIcon size={16}><path d="M9 6l6 6-6 6"/></SvgIcon>;
+  const IcMic     = () => <SvgIcon size={16}><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></SvgIcon>;
+  const IcClock   = () => <SvgIcon><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></SvgIcon>;
+  const IcDown    = () => <SvgIcon><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></SvgIcon>;
+  const IcBookmark= () => <SvgIcon><path d="M6 3h12v18l-6-4-6 4z"/></SvgIcon>;
+  const IcQuality = () => <SvgIcon><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M8 11l2 2 4-4" stroke="currentColor"/></SvgIcon>;
+  const IcCC      = () => <SvgIcon><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 11a2 2 0 0 0-2 2 2 2 0 0 0 2 2M16 11a2 2 0 0 0-2 2 2 2 0 0 0 2 2"/></SvgIcon>;
+  const IcShield  = () => <SvgIcon><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></SvgIcon>;
+  const IcLogout  = () => <SvgIcon><path d="M10 17l-5-5 5-5M5 12h12M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></SvgIcon>;
+  const IcBars    = () => <SvgIcon><path d="M4 6h16M4 12h10M4 18h13"/></SvgIcon>;
+  const IcUser    = () => <SvgIcon size={20}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></SvgIcon>;
+
+  // Poster gradients — warm faux art
+  const posters = [
+    { t: 'Лето перед дождём', pct: 47, bg: 'radial-gradient(90% 60% at 30% 30%, #E89440, #A94C3A 50%, #3a1c16)' },
+    { t: 'Чайная лавка',      pct: 82, bg: 'radial-gradient(80% 80% at 70% 20%, #F0B168, #7E3808 60%, #1f120c)' },
+    { t: 'Мой сосед-кот',     pct: 12, bg: 'linear-gradient(160deg, #D4A571, #8A3A2A)' },
+    { t: 'Северный путь',     pct: null, bg: 'linear-gradient(170deg, #6E7BA3 0%, #2A2E44 70%)' },
+    { t: 'Медленный поезд',   pct: 63, bg: 'radial-gradient(80% 80% at 50% 80%, #C46B88, #4a1f2e)' },
+  ];
+
+  // ─── Closed state: Home screen ────────────────────────────────
+  function HomeClosed() {
+    return (
+      <div className="phone-screen">
+        <div className="m-top">
+          <div className="m-burger">
+            <div className="lines"><span/><span/><span/></div>
+          </div>
+          <div className="m-logo">
+            <span className="mark"/>
+            <span className="word">Mika<span className="dot"> </span>Watch</span>
+          </div>
+          <div className="m-avatar">А</div>
+        </div>
+
+        <div className="m-search">
+          <IcSearch/>
+          <span>Что посмотреть?</span>
+          <span className="mic"><IcMic/></span>
+        </div>
+
+        <div className="m-hero">
+          <span className="m-hero-badge">фильм · 2h 14</span>
+          <div className="m-hero-title">Лето перед<br/>дождём</div>
+          <div className="m-hero-meta">
+            <span>2024</span><span className="dot"/><span>драма</span><span className="dot"/>
+            <span style={{color:'var(--c-accent-200)'}}>92% твоё</span>
+          </div>
+          <div className="m-hero-cta">
+            <div className="play"><IcPlay/> продолжить · 42:17</div>
+            <div className="sec"><IcPlus/></div>
+          </div>
+        </div>
+
+        <div className="m-shelf-h">
+          <h3>Продолжить смотреть</h3>
+          <span className="more">всё →</span>
+        </div>
+        <div className="m-shelf">
+          {posters.slice(0,4).map((p,i) => (
+            <div className="m-poster" key={i}>
+              <div className="bg" style={{background: p.bg}}/>
+              {p.pct != null && <div className="pct">{p.pct}%</div>}
+              <div className="t">{p.t}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="m-shelf-h">
+          <h3>Мика советует</h3>
+          <span className="more">всё →</span>
+        </div>
+        <div className="m-shelf">
+          {posters.slice(1,5).map((p,i) => (
+            <div className="m-poster" key={i}>
+              <div className="bg" style={{background: p.bg}}/>
+              <div className="t">{p.t}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* bottom tab bar */}
+        <div className="m-tabs">
+          <div className="m-tab active"><div className="ic"><IcHome/></div>главная</div>
+          <div className="m-tab"><div className="ic"><IcSearch/></div>поиск</div>
+          <div className="m-tab"><div className="ic"><IcHeart/></div>моё</div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Open state: same home + drawer overlay ───────────────────
+  function DrawerItem({ icon, label, active, meta }) {
+    return (
+      <div className={'dr-item' + (active ? ' active' : '')}>
+        <div className="ic">{icon}</div>
+        <span>{label}</span>
+        {meta && <span className="meta">{meta}</span>}
+      </div>
+    );
+  }
+
+  function HomeOpen() {
+    return (
+      <div className="phone-screen">
+        {/* same home underneath, slightly dimmed */}
+        <div style={{filter:'brightness(.9)'}}>
+          <HomeClosed/>
+        </div>
+
+        {/* scrim */}
+        <div className="scrim"/>
+
+        {/* drawer */}
+        <div className="drawer">
+          <div className="dr-head">
+            <div className="m-logo">
+              <span className="mark"/>
+              <span className="word">Mika<span className="dot"> </span>Watch</span>
+            </div>
+            <div className="dr-close"><IcClose/></div>
+          </div>
+
+          <div className="dr-profile">
+            <div className="mika-wrap">
+              <div className="mika-tiny">
+                <div className="tuft"/>
+                <div className="mouth"/>
+              </div>
+            </div>
+            <div>
+              <div className="name">Привет, Аня</div>
+              <div className="sub">у тебя <b>3 недосмотренных</b> · <b>12 избранных</b></div>
+            </div>
+            <div className="chev"><IcChev/></div>
+          </div>
+
+          <div className="dr-scroll">
+            <div className="dr-section-h">смотреть</div>
+            <DrawerItem icon={<IcHome/>}   label="Главная"      active/>
+            <DrawerItem icon={<IcFilm/>}   label="Фильмы"       meta="1 248"/>
+            <DrawerItem icon={<IcSeries/>} label="Сериалы"      meta="382"/>
+            <DrawerItem icon={<IcToon/>}   label="Мультфильмы"  meta="164"/>
+
+            <div className="dr-section-h">моё</div>
+            <DrawerItem icon={<IcClock/>}    label="Продолжить" meta="3"/>
+            <DrawerItem icon={<IcBookmark/>} label="Избранное"  meta="12"/>
+            <DrawerItem icon={<IcHeart/>}    label="История"/>
+            <DrawerItem icon={<IcDown/>}     label="Скачанное"  meta="2 фильма"/>
+
+            <div className="dr-section-h">настройки</div>
+            <DrawerItem icon={<IcQuality/>} label="Качество"        meta="авто"/>
+            <DrawerItem icon={<IcCC/>}      label="Субтитры"        meta="рус"/>
+            <DrawerItem icon={<IcShield/>}  label="Родительский режим"/>
+            <DrawerItem icon={<IcLogout/>}  label="Выйти"/>
+          </div>
+
+          <div className="dr-foot">
+            <div className="dr-mika-tip">
+              <div className="avatar"/>
+              <div>
+                <b>Мика шепчет:</b> если в «Продолжить» что-то застряло надолго — <br/>смело снимай с полки, не обидишь.
+              </div>
+            </div>
+            <div className="ver">Mika Watch · <b>v3.4.1</b> · тёплый релиз</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Canvas ──────────────────────────────────────────────────
+  function App() {
+    return (
+      <DesignCanvas>
+        <DCSection
+          id="drawer"
+          title="Mobile · меню-ящик"
+          subtitle="Бургер слева, выдвижная панель 320pt, разделы + Мика-подсказка."
+        >
+          <DCArtboard id="closed" label="A · Закрытое (главная)" width={402} height={874}>
+            <IOSDevice width={402} height={874} dark>
+              <HomeClosed/>
+            </IOSDevice>
+          </DCArtboard>
+          <DCArtboard id="open" label="B · Открытое (ящик + скрим)" width={402} height={874}>
+            <IOSDevice width={402} height={874} dark>
+              <HomeOpen/>
+            </IOSDevice>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+</body>
+</html>

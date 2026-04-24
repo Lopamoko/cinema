@@ -1,0 +1,64 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--c-fg-primary);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.mark {
+  width: var(--mark-size, 32px);
+  height: var(--mark-size, 32px);
+  border-radius: 34% / 40%;
+  background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 6px 14px rgba(200, 100, 20, 0.35);
+}
+
+.mark::before {
+  content: '';
+  width: calc(var(--mark-size, 32px) * 0.34);
+  height: calc(var(--mark-size, 32px) * 0.34);
+  border-radius: 4px;
+  background: var(--c-bg-void);
+}
+
+.mark::after {
+  content: '';
+  position: absolute;
+  right: 16%;
+  bottom: 16%;
+  width: 15%;
+  height: 15%;
+  border-radius: 50%;
+  background: var(--c-accent-100);
+  box-shadow: 0 0 6px var(--c-accent-200);
+}
+
+.word {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--word-size, 22px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.dot {
+  color: var(--c-accent-400);
+}
+
+.size-md {
+  --mark-size: 32px;
+  --word-size: 22px;
+}
+.size-lg {
+  --mark-size: 34px;
+  --word-size: 24px;
+}

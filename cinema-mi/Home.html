@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Mika Watch — главная</title>
+<meta name="viewport" content="width=1440, initial-scale=1">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&f[]=recoleta@500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system/tokens.css">
+<script src="design-system/icons.js" defer></script>
+<script src="design-system/mika.js" defer></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--c-bg-base); color: var(--c-fg-primary);
+    font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; }
+
+  /* ============ HEADER ============ */
+  header.nav {
+    position: sticky; top: 0; z-index: var(--z-sticky);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    background: rgba(23,16,11,0.6);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .nav-inner {
+    max-width: 1440px; margin: 0 auto;
+    padding: 16px 40px;
+    display: flex; align-items: center; gap: 40px;
+  }
+  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--c-fg-primary); }
+  .logo .mark {
+    width: 32px; height: 32px; border-radius: 11px / 13px;
+    background: linear-gradient(160deg, var(--c-accent-400), var(--c-accent-600));
+    display: grid; place-items: center; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px rgba(200,100,20,0.35);
+  }
+  .logo .mark::before {
+    content:''; width: 11px; height: 11px; border-radius: 4px; background: var(--c-bg-void);
+  }
+  .logo .mark::after {
+    content:''; position:absolute; right: 5px; bottom: 5px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent-100);
+    box-shadow: 0 0 6px var(--c-accent-200);
+  }
+  .logo .word { font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: -0.03em; }
+  .logo .word .dot { color: var(--c-accent-400); }
+
+  .nav-links { display: flex; gap: 4px; align-items: center; }
+  .nav-links a {
+    padding: 8px 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 500; color: var(--c-fg-secondary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .nav-links a:hover { color: var(--c-fg-primary); background: var(--c-bg-raised); }
+  .nav-links a.active { color: var(--c-fg-primary); background: var(--c-bg-raised-2); }
+
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .search-trigger {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 9px 14px 9px 12px;
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    border-radius: 999px; color: var(--c-fg-tertiary); cursor: pointer;
+    font-size: 13px; min-width: 260px;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .search-trigger:hover { background: var(--c-bg-raised-2); border-color: var(--c-line-strong); }
+  .search-trigger .kbd {
+    margin-left: auto; font-family: var(--font-mono); font-size: 11px;
+    padding: 2px 6px; background: var(--c-bg-raised-2); border-radius: 6px;
+    border: 1px solid var(--c-line);
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 12px;
+    display: inline-grid; place-items: center;
+    background: transparent; border: 0; color: var(--c-fg-secondary);
+    cursor: pointer; transition: all var(--dur-base) var(--ease-out);
+  }
+  .icon-btn:hover { background: var(--c-bg-raised); color: var(--c-fg-primary); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: linear-gradient(135deg, #C46B88, #A64E0D);
+    display: grid; place-items: center; font-weight: 600; font-size: 13px;
+    color: var(--c-fg-primary); cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  /* Mika nav-pet */
+  .mika-pet {
+    position: relative; width: 48px; height: 48px;
+    cursor: pointer;
+    border-radius: 16px;
+    display: grid; place-items: center;
+    transition: background var(--dur-base) var(--ease-out);
+  }
+  .mika-pet:hover { background: var(--c-bg-raised); }
+  .mika-pet .mika { --mika-size: 44px; }
+  .mika-pet .badge-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--c-accent-400);
+    box-shadow: 0 0 0 2px var(--c-bg-base), 0 0 10px var(--c-accent-300);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.3); opacity: 0.8; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative;
+    height: 720px;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(70% 80% at 75% 35%, rgba(222,122,34,0.35), transparent 55%),
+      radial-gradient(50% 70% at 15% 80%, rgba(196,107,136,0.22), transparent 55%),
+      linear-gradient(160deg, #3a2a1e 0%, #17100B 60%, #0E0906 100%);
+  }
+  .hero-bg::before {
+    /* film grain */
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(247,232,210,0.06) 1px, transparent 1px);
+    background-size: 4px 4px;
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+  }
+  .hero-bg::after {
+    /* silhouetted placeholder — squircle-cartoon landscape */
+    content: '';
+    position: absolute; right: 0; bottom: 0; top: 0; width: 60%;
+    background:
+      /* moon */
+      radial-gradient(circle at 75% 25%, rgba(246,206,151,0.9) 0 60px, rgba(246,206,151,0.0) 62px),
+      /* hills */
+      radial-gradient(ellipse 50% 40% at 30% 90%, #2a1d14 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 70% 95%, #1f1611 0%, transparent 55%),
+      radial-gradient(ellipse 70% 50% at 100% 100%, #362820 0%, transparent 60%);
+    filter: blur(0.5px);
+    opacity: 0.9;
+  }
+
+  /* particles — dust motes */
+  .dust {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .dust i {
+    position: absolute; width: 3px; height: 3px;
+    background: var(--c-accent-100); border-radius: 50%;
+    opacity: 0.4;
+    animation: dust-float 18s linear infinite;
+    filter: blur(0.5px);
+  }
+  @keyframes dust-float {
+    0% { transform: translate(0, 100vh) scale(0.4); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.5; }
+    100% { transform: translate(40px, -100px) scale(1); opacity: 0; }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 1440px; margin: 0 auto;
+    padding: 80px 40px 40px;
+    display: grid; grid-template-columns: 1fr 360px; gap: 40px;
+    height: 100%;
+  }
+
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 14px 6px 10px;
+    background: rgba(14,9,6,0.55);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: var(--tracking-caps); text-transform: uppercase;
+    color: var(--c-accent-200);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    animation: fade-up 0.6s var(--ease-out) both;
+  }
+  .hero-kicker .sparkle { width: 14px; height: 14px; display: grid; place-items: center; }
+
+  .hero h1 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 96px; line-height: 0.96; letter-spacing: -0.035em;
+    margin: 24px 0 20px;
+    max-width: 13ch;
+    animation: fade-up 0.7s 0.1s var(--ease-out) both;
+  }
+  .hero h1 .amber { color: var(--c-accent-300); font-style: italic; font-weight: 500; }
+
+  .hero .meta {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--font-mono); font-size: 13px;
+    color: var(--c-fg-secondary);
+    margin-bottom: 16px;
+    animation: fade-up 0.7s 0.15s var(--ease-out) both;
+  }
+  .hero .meta .dot { width: 4px; height: 4px; background: var(--c-fg-tertiary); border-radius: 50%; }
+  .hero .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px;
+    animation: fade-up 0.7s 0.2s var(--ease-out) both;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    background: var(--c-bg-raised-2); border: 1px solid var(--c-line);
+    color: var(--c-fg-secondary);
+  }
+  .badge.hd { color: var(--c-info); border-color: rgba(196,168,120,.3); letter-spacing: .08em; font-weight: 600; }
+  .badge.age { font-family: var(--font-mono); color: var(--c-fg-primary); }
+  .badge.rating { color: var(--c-accent-200); background: rgba(232,148,64,0.12); border-color: rgba(232,148,64,0.3); font-family: var(--font-mono); font-weight: 500; }
+
+  .hero p.desc {
+    max-width: 54ch; color: var(--c-fg-secondary);
+    font-size: 16px; line-height: 1.55;
+    margin: 0 0 32px;
+    animation: fade-up 0.7s 0.25s var(--ease-out) both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 12px; align-items: center;
+    animation: fade-up 0.7s 0.3s var(--ease-out) both;
+  }
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    font-family: var(--font-sans); font-weight: 600; font-size: 15px;
+    line-height: 1; white-space: nowrap;
+    transition: transform var(--dur-fast) var(--ease-out),
+                background var(--dur-base) var(--ease-out),
+                box-shadow var(--dur-base) var(--ease-out);
+  }
+  .btn:active { transform: translateY(1px) scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    padding: 16px 28px; font-size: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25),
+                inset 0 -2px 0 rgba(0,0,0,0.25),
+                0 8px 22px rgba(200,100,20,0.45);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3),
+                inset 0 -2px 0 rgba(0,0,0,0.25),
+                0 14px 32px rgba(200,100,20,0.55);
+  }
+  .btn-secondary {
+    background: rgba(14,9,6,0.55);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: var(--c-fg-primary);
+    box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  }
+  .btn-secondary:hover { background: rgba(14,9,6,0.75); box-shadow: inset 0 0 0 1px rgba(247,232,210,0.3); }
+  .btn-icon { width: 52px; height: 52px; padding: 0; justify-content: center; }
+
+  /* Trailer thumb next to actions */
+  .trailer-thumb {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-left: 8px; padding: 6px 16px 6px 6px;
+    background: rgba(14,9,6,0.55); backdrop-filter: blur(8px);
+    border: 1px solid var(--c-line); border-radius: 999px;
+    color: var(--c-fg-secondary); font-size: 13px; cursor: pointer;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .trailer-thumb:hover { background: rgba(14,9,6,0.8); color: var(--c-fg-primary); }
+  .trailer-thumb .thumb {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(160deg, #8A3A2A, #17100B);
+    display: grid; place-items: center;
+    color: var(--c-fg-primary);
+  }
+
+  /* Mika aside slot */
+  .mika-aside {
+    align-self: end; justify-self: end;
+    display: flex; flex-direction: column; align-items: flex-end;
+    gap: 16px; padding-bottom: 40px;
+    animation: fade-up 0.8s 0.4s var(--ease-out) both;
+  }
+  .mika-bubble-card {
+    background: rgba(14,9,6,0.75);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 22px;
+    padding: 18px 20px;
+    max-width: 300px;
+    position: relative;
+    box-shadow: var(--sh-lg);
+  }
+  .mika-bubble-card::after {
+    content: ''; position: absolute;
+    bottom: 24px; right: -7px; width: 14px; height: 14px;
+    background: rgba(14,9,6,0.75);
+    border-right: 1px solid var(--c-line-strong);
+    border-bottom: 1px solid var(--c-line-strong);
+    transform: rotate(-45deg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .mika-bubble-card .kicker {
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: var(--tracking-caps); text-transform: uppercase;
+    color: var(--c-accent-300); display: block; margin-bottom: 6px;
+  }
+  .mika-bubble-card p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--c-fg-primary); }
+  .mika-bubble-card .tiny {
+    margin-top: 12px;
+    display: flex; gap: 8px; align-items: center;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary);
+  }
+  .mika-bubble-card .why {
+    font-size: 12px; color: var(--c-fg-tertiary);
+    margin-top: 8px; padding-top: 8px;
+    border-top: 1px dashed var(--c-line);
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-dots {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 3;
+  }
+  .hero-dots i {
+    width: 6px; height: 6px; border-radius: 50%; background: rgba(247,232,210,0.25);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .hero-dots i.active { width: 26px; background: var(--c-accent-400); }
+
+  /* ============ SHELVES ============ */
+  .main { max-width: 1440px; margin: 0 auto; padding: 72px 40px 120px; }
+  section.shelf { margin-bottom: 72px; }
+  .shelf-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .shelf-head h2 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 36px; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .shelf-head h2 .mika-inline {
+    display: inline-block; vertical-align: -10px; margin-right: 8px;
+  }
+  .shelf-head h2 .mika-inline .mika { --mika-size: 56px; }
+  .shelf-head .meta {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--c-fg-tertiary); letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  }
+  .shelf-head .more {
+    color: var(--c-fg-secondary); font-size: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px;
+    transition: all var(--dur-base) var(--ease-out); cursor: pointer;
+  }
+  .shelf-head .more:hover { color: var(--c-fg-primary); background: var(--c-bg-raised); }
+
+  /* Cards base */
+  .shelf-grid { display: grid; gap: 20px; }
+  .grid-cont { grid-template-columns: repeat(4, 1fr); }
+  .grid-posters { grid-template-columns: repeat(6, 1fr); }
+  .grid-editorial { grid-template-columns: 1.4fr 1fr 1fr; }
+
+  /* Continue watching card — 16:9 with thumbnail + progress */
+  .card-cont {
+    border-radius: 18px; overflow: hidden; cursor: pointer;
+    position: relative;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .card-cont:hover { transform: translateY(-4px); }
+  .card-cont .thumb {
+    position: relative; aspect-ratio: 16/9;
+    border-radius: 18px; overflow: hidden;
+    background: var(--c-bg-raised-2);
+  }
+  .card-cont .thumb::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 80% at 30% 30%, var(--c-accent-400), transparent 60%),
+      linear-gradient(160deg, var(--bg-from, #2a1d14), var(--bg-to, #17100B));
+  }
+  .card-cont .thumb::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(14,9,6,0.9), transparent 50%);
+  }
+  .card-cont .thumb .play-halo {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+    width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(14,9,6,0.5); backdrop-filter: blur(10px);
+    border: 1px solid rgba(247,232,210,0.2);
+    display: grid; place-items: center;
+    color: var(--c-fg-primary);
+    opacity: 0;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .card-cont:hover .play-halo {
+    opacity: 1; transform: translate(-50%, -50%) scale(1);
+  }
+  .card-cont .thumb .resume-tag {
+    position: absolute; top: 12px; left: 12px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(14,9,6,0.7); backdrop-filter: blur(8px);
+    font-family: var(--font-mono); font-size: 10.5px;
+    color: var(--c-accent-200); letter-spacing: var(--tracking-caps); text-transform: uppercase;
+    border: 1px solid rgba(232,148,64,0.3);
+  }
+  .card-cont .thumb .progress {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 3px; background: rgba(14,9,6,0.6);
+  }
+  .card-cont .thumb .progress i {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--c-accent-400), var(--c-accent-200));
+    box-shadow: 0 0 8px rgba(232,148,64,0.6);
+  }
+  .card-cont .title-row {
+    margin-top: 14px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 12px;
+  }
+  .card-cont .title-row .title {
+    font-family: var(--font-sans); font-weight: 600; font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .card-cont .title-row .remain {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--c-fg-tertiary); white-space: nowrap;
+  }
+  .card-cont .sub {
+    font-size: 13px; color: var(--c-fg-secondary);
+    margin-top: 4px;
+  }
+
+  /* Poster card — 2:3 */
+  .poster-card {
+    position: relative; cursor: pointer;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .poster-card:hover { transform: translateY(-6px); }
+  .poster {
+    position: relative; aspect-ratio: 2/3;
+    border-radius: 18px; overflow: hidden;
+    box-shadow: var(--sh-md);
+    background: var(--c-bg-raised-2);
+    transition: box-shadow var(--dur-base) var(--ease-out);
+  }
+  .poster-card:hover .poster {
+    box-shadow: var(--sh-lg);
+  }
+  .poster .ph { position: absolute; inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(247,232,210,0.05) 0 10px, transparent 10px 22px),
+                linear-gradient(160deg, var(--bg-from, #3a2a1e), var(--bg-to, #1f1611));
+  }
+  .poster .gradient { position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(14,9,6,0.92) 0%, rgba(14,9,6,0.35) 40%, transparent 65%); }
+  .poster .tag {
+    position: absolute; top: 12px; left: 12px;
+    padding: 5px 9px; border-radius: 999px;
+    background: rgba(14,9,6,0.7); backdrop-filter: blur(6px);
+    font-family: var(--font-mono); font-size: 10px;
+    letter-spacing: 0.1em; color: var(--c-accent-100);
+    border: 1px solid var(--c-line-strong);
+  }
+  .poster .age {
+    position: absolute; top: 12px; right: 12px;
+    padding: 3px 7px; border-radius: 6px;
+    font-family: var(--font-mono); font-size: 10px;
+    background: rgba(14,9,6,0.7); color: var(--c-fg-primary);
+    border: 1px solid var(--c-line-strong);
+  }
+  .poster .title {
+    position: absolute; left: 16px; right: 16px; bottom: 12px;
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 20px; line-height: 1.1; letter-spacing: -0.01em;
+  }
+  .poster .rating {
+    position: absolute; bottom: 12px; right: 12px;
+    padding: 4px 8px; border-radius: 999px;
+    background: rgba(232,148,64,0.18); color: var(--c-accent-100);
+    border: 1px solid rgba(232,148,64,0.35);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    display: flex; align-items: center; gap: 4px;
+    backdrop-filter: blur(6px);
+  }
+  .poster-card .sub {
+    margin-top: 10px;
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--c-fg-tertiary); letter-spacing: 0.04em;
+  }
+
+  /* Quick-preview ribbon on hover */
+  .poster-card .hover-ribbon {
+    position: absolute; left: 10px; right: 10px; top: 10px; bottom: 10px;
+    border-radius: 14px;
+    background: rgba(14,9,6,0.55); backdrop-filter: blur(10px);
+    border: 1px solid var(--c-line-strong);
+    padding: 14px 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    opacity: 0; transform: scale(0.98);
+    transition: all var(--dur-base) var(--ease-out);
+    pointer-events: none;
+  }
+  .poster-card:hover .hover-ribbon { opacity: 1; transform: scale(1); }
+  .hover-ribbon .top { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hover-ribbon .top .g {
+    font-size: 10.5px; padding: 3px 7px; border-radius: 6px;
+    background: rgba(184,134,74,0.18); color: var(--c-caramel-300);
+    border: 1px solid rgba(184,134,74,0.3);
+    font-family: var(--font-mono); letter-spacing: 0.04em;
+  }
+  .hover-ribbon .actions { display: flex; gap: 8px; }
+  .hover-ribbon .actions .icon-mini {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: rgba(247,232,210,0.12);
+    color: var(--c-fg-primary);
+    transition: background var(--dur-base) var(--ease-out);
+  }
+  .hover-ribbon .actions .icon-mini:hover { background: rgba(247,232,210,0.25); }
+  .hover-ribbon .actions .icon-mini.play {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  /* Editorial / personal feature card */
+  .card-editorial {
+    position: relative;
+    border-radius: 22px; overflow: hidden;
+    padding: 28px;
+    background: linear-gradient(160deg, #3a2a1e, #1f1611);
+    border: 1px solid var(--c-line);
+    min-height: 400px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--sh-md);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .card-editorial:hover { transform: translateY(-4px); }
+  .card-editorial::before {
+    /* warm corner glow */
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 60%; height: 60%;
+    background: radial-gradient(circle at top right, rgba(222,122,34,0.25), transparent 60%);
+    pointer-events: none;
+  }
+  .card-editorial .mika-corner {
+    position: absolute; right: 20px; bottom: 20px;
+    opacity: 0.95;
+  }
+  .card-editorial .mika-corner .mika { --mika-size: 100px; }
+  .card-editorial .kicker {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: var(--tracking-caps); text-transform: uppercase;
+    color: var(--c-accent-300);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-editorial h3 {
+    font-family: var(--font-display); font-weight: 600;
+    font-size: 32px; line-height: 1.1; letter-spacing: -0.02em;
+    margin: 14px 0 10px;
+    max-width: 14ch;
+  }
+  .card-editorial p {
+    margin: 0; font-size: 14px; line-height: 1.55; color: var(--c-fg-secondary);
+    max-width: 36ch;
+  }
+  .card-editorial .mini-posters {
+    display: flex; gap: 6px; margin-top: 24px;
+  }
+  .card-editorial .mini-posters .mp {
+    width: 52px; aspect-ratio: 2/3;
+    border-radius: 8px; background: linear-gradient(160deg, var(--bg-from, #8A3A2A), #17100B);
+    border: 1px solid var(--c-line);
+  }
+  .card-editorial .cta {
+    margin-top: 20px; display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 999px;
+    background: rgba(247,232,210,0.1);
+    color: var(--c-fg-primary); font-size: 13px; font-weight: 600;
+    width: fit-content;
+    transition: background var(--dur-base) var(--ease-out);
+    border: 1px solid var(--c-line);
+  }
+  .card-editorial:hover .cta { background: rgba(247,232,210,0.18); }
+
+  /* --- Genre / quick chips row --- */
+  .chips {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px 10px 12px;
+    border-radius: 999px;
+    background: var(--c-bg-raised); border: 1px solid var(--c-line);
+    color: var(--c-fg-secondary);
+    font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .chip:hover { color: var(--c-fg-primary); background: var(--c-bg-raised-2); border-color: var(--c-line-strong); }
+  .chip .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--chip-c, var(--c-accent-400));
+  }
+
+  /* ============ Mika floating ============ */
+  .mika-float {
+    position: fixed; right: 32px; bottom: 24px; z-index: 50;
+    display: flex; align-items: flex-end; gap: 14px;
+    animation: mika-slide-in 0.8s 1.2s var(--ease-bounce) both;
+  }
+  @keyframes mika-slide-in {
+    from { transform: translateY(140%); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .mika-float .bubble {
+    background: rgba(14,9,6,0.85); backdrop-filter: blur(18px) saturate(1.2);
+    border: 1px solid var(--c-line-strong);
+    border-radius: 22px;
+    padding: 14px 18px 16px;
+    max-width: 280px;
+    box-shadow: 0 22px 48px rgba(0,0,0,0.6);
+    position: relative;
+  }
+  .mika-float .bubble::after {
+    content: ''; position: absolute; bottom: 26px; right: -8px;
+    width: 14px; height: 14px;
+    background: rgba(14,9,6,0.85);
+    border-right: 1px solid var(--c-line-strong);
+    border-bottom: 1px solid var(--c-line-strong);
+    transform: rotate(-45deg);
+  }
+  .mika-float .bubble .kicker {
+    font-family: var(--font-mono); font-size: 10px;
+    color: var(--c-accent-300); letter-spacing: var(--tracking-caps);
+    text-transform: uppercase; margin-bottom: 6px; display: block;
+  }
+  .mika-float .bubble p { margin: 0; font-size: 14px; line-height: 1.45; }
+  .mika-float .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .mika-float .actions .mini {
+    padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 0; cursor: pointer;
+  }
+  .mika-float .actions .mini.primary {
+    background: linear-gradient(180deg, var(--c-accent-400), var(--c-accent-600));
+    color: var(--c-fg-on-accent);
+  }
+  .mika-float .actions .mini.ghost {
+    background: transparent; color: var(--c-fg-secondary);
+    border: 1px solid var(--c-line-strong);
+  }
+  .mika-float .close {
+    position: absolute; top: 8px; right: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: var(--c-fg-tertiary);
+    transition: all var(--dur-base) var(--ease-out);
+  }
+  .mika-float .close:hover { color: var(--c-fg-primary); background: rgba(247,232,210,0.08); }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(24px); transition: all 0.7s var(--ease-out); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* ============ Footer ============ */
+  footer {
+    padding: 48px 40px; max-width: 1440px; margin: 0 auto;
+    border-top: 1px solid var(--c-line);
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--c-fg-tertiary); font-size: 13px;
+  }
+  footer .foot-links { display: flex; gap: 24px; }
+  footer .foot-links a { color: var(--c-fg-secondary); }
+  footer .foot-links a:hover { color: var(--c-fg-primary); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#">
+      <span class="mark"></span>
+      <span class="word">Mika<span class="dot"> </span>Watch</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#" class="active">Главная</a>
+      <a href="#">Фильмы</a>
+      <a href="#">Сериалы</a>
+      <a href="#">Мультфильмы</a>
+      <a href="#">Моё</a>
+    </nav>
+    <div class="nav-right">
+      <button class="search-trigger">
+        <cm-icon name="search" size="16"></cm-icon>
+        <span>Искать фильм, жанр, режиссёра…</span>
+        <span class="kbd">⌘ K</span>
+      </button>
+      <button class="icon-btn" title="Смарт-ТВ">
+        <cm-icon name="tv"></cm-icon>
+      </button>
+      <button class="icon-btn" title="Моё"><cm-icon name="bookmark"></cm-icon></button>
+      <div class="mika-pet" title="Мика хочет поговорить">
+        <div class="mika" data-state="wave" data-size="sm"></div>
+        <span class="badge-dot"></span>
+      </div>
+      <div class="avatar">М</div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="dust">
+    <!-- dust motes (generated positions below via inline style) -->
+    <i style="left: 6%; animation-delay: 0s;"></i>
+    <i style="left: 14%; animation-delay: 2.2s;"></i>
+    <i style="left: 22%; animation-delay: 5.8s;"></i>
+    <i style="left: 31%; animation-delay: 8.1s;"></i>
+    <i style="left: 39%; animation-delay: 11.4s;"></i>
+    <i style="left: 48%; animation-delay: 3.2s;"></i>
+    <i style="left: 57%; animation-delay: 6.7s;"></i>
+    <i style="left: 66%; animation-delay: 9.3s;"></i>
+    <i style="left: 74%; animation-delay: 12.8s;"></i>
+    <i style="left: 82%; animation-delay: 1.4s;"></i>
+    <i style="left: 90%; animation-delay: 4.9s;"></i>
+    <i style="left: 96%; animation-delay: 7.6s;"></i>
+  </div>
+
+  <div class="hero-content">
+    <div style="display:flex; flex-direction:column; justify-content:center;">
+      <div class="hero-kicker">
+        <span class="sparkle"><cm-icon name="sparkle" size="12"></cm-icon></span>
+        <span>выбор редакции · только на Mika Watch</span>
+      </div>
+      <h1>Радио<br>молчание<span class="amber">.</span></h1>
+      <div class="meta">
+        <span>2024</span><span class="dot"></span>
+        <span>Драма</span><span class="dot"></span>
+        <span>1 ч 48 мин</span><span class="dot"></span>
+        <span>реж. Анна Седых</span>
+      </div>
+      <div class="badges">
+        <span class="badge rating"><cm-icon name="star" size="12"></cm-icon> 8.4</span>
+        <span class="badge hd">4K · HDR</span>
+        <span class="badge hd">Dolby Atmos</span>
+        <span class="badge age">16+</span>
+      </div>
+      <p class="desc">
+        Камерный режиссёрский дебют о радиолюбителе из северного городка,
+        который случайно перехватывает сигнал с борта торгового корабля.
+        Тёплый, медленный, очень личный.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-primary">
+          <cm-icon name="play" size="20"></cm-icon>
+          Смотреть
+        </button>
+        <button class="btn btn-secondary">
+          <cm-icon name="plus" size="18"></cm-icon>
+          В список
+        </button>
+        <button class="btn btn-secondary btn-icon" title="Трейлер">
+          <cm-icon name="volume" size="18"></cm-icon>
+        </button>
+        <button class="btn btn-secondary btn-icon" title="Подробнее">
+          <cm-icon name="plus" size="18"></cm-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mika aside — recommending this film -->
+    <div class="mika-aside">
+      <div class="mika-bubble-card">
+        <span class="kicker">мика советует</span>
+        <p>Вы любите <b>медленные драмы</b> и смотрели «Северный ветер». Этот — из той же тёплой полки.</p>
+        <div class="why">
+          <span style="color: var(--c-accent-200);">● 94% совпадение</span> · 1 ч 48 мин · можно за один вечер
+        </div>
+      </div>
+      <div class="mika" data-state="watching" data-size="lg"></div>
+    </div>
+  </div>
+
+  <div class="hero-dots">
+    <i class="active"></i><i></i><i></i><i></i><i></i>
+  </div>
+</section>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+
+  <!-- Quick chips -->
+  <div class="chips" style="margin-bottom: 48px;">
+    <div class="chip"><span class="dot" style="--chip-c:#E89440"></span>Для вечера</div>
+    <div class="chip"><span class="dot" style="--chip-c:#C46B88"></span>Аниме</div>
+    <div class="chip"><span class="dot" style="--chip-c:#7BA05B"></span>Короткое</div>
+    <div class="chip"><span class="dot" style="--chip-c:#8A3A2A"></span>Триллеры</div>
+    <div class="chip"><span class="dot" style="--chip-c:#D8A85A"></span>Семейное</div>
+    <div class="chip"><span class="dot" style="--chip-c:#B8864A"></span>Документалки</div>
+    <div class="chip"><span class="dot" style="--chip-c:#6E7BA3"></span>Сай-фай</div>
+    <div class="chip" style="background: rgba(232,148,64,0.1); border-color: rgba(232,148,64,0.3); color: var(--c-accent-200);">
+      <cm-icon name="filter" size="14"></cm-icon> Все фильтры
+    </div>
+  </div>
+
+  <!-- Continue watching -->
+  <section class="shelf reveal">
+    <div class="shelf-head">
+      <h2>Продолжить просмотр</h2>
+      <a class="more">Всё <cm-icon name="chevronR" size="14"></cm-icon></a>
+    </div>
+    <div class="shelf-grid grid-cont">
+      <div class="card-cont" style="--bg-from:#2a1d14; --bg-to:#17100B;">
+        <div class="thumb">
+          <span class="resume-tag">сейчас · 42:17</span>
+          <div class="play-halo"><cm-icon name="play" size="22"></cm-icon></div>
+          <div class="progress"><i style="width:38%"></i></div>
+        </div>
+        <div class="title-row">
+          <div class="title">Радиомолчание</div>
+          <div class="remain">1:05 ост.</div>
+        </div>
+        <div class="sub">Драма · 2024</div>
+      </div>
+
+      <div class="card-cont" style="--bg-from:#3c2a46; --bg-to:#1a1220;">
+        <div class="thumb">
+          <span class="resume-tag">эп. 3 · 12:04</span>
+          <div class="play-halo"><cm-icon name="play" size="22"></cm-icon></div>
+          <div class="progress"><i style="width:22%"></i></div>
+        </div>
+        <div class="title-row">
+          <div class="title">Лунная станция</div>
+          <div class="remain">38 мин</div>
+        </div>
+        <div class="sub">Аниме · сезон 1</div>
+      </div>
+
+      <div class="card-cont" style="--bg-from:#4a2418; --bg-to:#1f1611;">
+        <div class="thumb">
+          <span class="resume-tag">вчера · 1:12</span>
+          <div class="play-halo"><cm-icon name="play" size="22"></cm-icon></div>
+          <div class="progress"><i style="width:72%"></i></div>
+        </div>
+        <div class="title-row">
+          <div class="title">Каменный сад</div>
+          <div class="remain">34 мин</div>
+        </div>
+        <div class="sub">Триллер · 2026</div>
+      </div>
+
+      <div class="card-cont" style="--bg-from:#3b3118; --bg-to:#1a1408;">
+        <div class="thumb">
+          <span class="resume-tag">эп. 2 · 24:18</span>
+          <div class="play-halo"><cm-icon name="play" size="22"></cm-icon></div>
+          <div class="progress"><i style="width:55%"></i></div>
+        </div>
+        <div class="title-row">
+          <div class="title">Маленький огонёк</div>
+          <div class="remain">20 мин</div>
+        </div>
+        <div class="sub">Мульт · сезон 2</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editorial / personal shelves -->
+  <section class="shelf reveal">
+    <div class="shelf-head">
+      <h2>
+        <span class="mika-inline"><div class="mika" data-state="idle" data-size="sm"></div></span>
+        Мика собрал для Маши
+      </h2>
+      <div class="meta">обновлено сегодня · 12 фильмов</div>
+    </div>
+    <div class="shelf-grid grid-editorial">
+      <div class="card-editorial">
+        <div>
+          <div class="kicker">
+            <span style="width:6px; height:6px; background: var(--c-accent-400); border-radius:50%;"></span>
+            тёплый вечер
+          </div>
+          <h3>Когда за окном дождь, а внутри — мягкий свет</h3>
+          <p>Шесть фильмов о маленьких городах, где люди говорят тихо и гладят кошек.
+             Мика собрал подборку из ваших любимых драм и добавил пару неожиданных.</p>
+          <div class="mini-posters">
+            <div class="mp" style="--bg-from:#8A3A2A"></div>
+            <div class="mp" style="--bg-from:#3a2a1e"></div>
+            <div class="mp" style="--bg-from:#4a2418"></div>
+            <div class="mp" style="--bg-from:#C46B88"></div>
+            <div class="mp" style="--bg-from:#D8A85A"></div>
+            <div class="mp" style="--bg-from:#8B7550"></div>
+          </div>
+        </div>
+        <div class="cta">Открыть подборку <cm-icon name="arrowR" size="14"></cm-icon></div>
+        <div class="mika-corner"><div class="mika" data-state="idle" data-size="md"></div></div>
+      </div>
+
+      <div class="card-editorial" style="background: linear-gradient(160deg, #3c2a46, #1a1220);">
+        <div>
+          <div class="kicker"><span style="width:6px; height:6px; background:#C46B88; border-radius:50%;"></span>анимация</div>
+          <h3>Аниме, в которых тепло и тихо</h3>
+          <p>Студия Ghibli, «Солнечный класс», «Лунная станция». Подборка, где никто не кричит.</p>
+          <div class="mini-posters">
+            <div class="mp" style="--bg-from:#C46B88"></div>
+            <div class="mp" style="--bg-from:#6E7BA3"></div>
+            <div class="mp" style="--bg-from:#D8A85A"></div>
+            <div class="mp" style="--bg-from:#3c2a46"></div>
+          </div>
+        </div>
+        <div class="cta">14 фильмов <cm-icon name="arrowR" size="14"></cm-icon></div>
+      </div>
+
+      <div class="card-editorial" style="background: linear-gradient(160deg, #3b3118, #1a1408);">
+        <div>
+          <div class="kicker"><span style="width:6px; height:6px; background:#7BA05B; border-radius:50%;"></span>до 90 минут</div>
+          <h3>Один вечер — один фильм</h3>
+          <p>Когда времени мало, а хочется целого. Всё не длиннее 90 минут.</p>
+          <div class="mini-posters">
+            <div class="mp" style="--bg-from:#7BA05B"></div>
+            <div class="mp" style="--bg-from:#8A3A2A"></div>
+            <div class="mp" style="--bg-from:#C2A878"></div>
+            <div class="mp" style="--bg-from:#4a2418"></div>
+          </div>
+        </div>
+        <div class="cta">22 фильма <cm-icon name="arrowR" size="14"></cm-icon></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- New -->
+  <section class="shelf reveal">
+    <div class="shelf-head">
+      <h2>Новинки недели</h2>
+      <div style="display:flex; gap: 12px; align-items:center;">
+        <div class="meta">24 — 30 апреля</div>
+        <a class="more">Всё <cm-icon name="chevronR" size="14"></cm-icon></a>
+      </div>
+    </div>
+    <div class="shelf-grid grid-posters">
+      <div class="poster-card">
+        <div class="poster" style="--bg-from:#8A3A2A;">
+          <div class="ph"></div>
+          <div class="gradient"></div>
+          <div class="tag">новинка</div>
+          <div class="age">18+</div>
+          <div class="title">Каменный сад</div>
+          <div class="rating"><cm-icon name="star" size="11"></cm-icon> 7.9</div>
+          <div class="hover-ribbon">
+            <div class="top">
+              <span class="g">Триллер</span>
+              <span class="g">2 ч 04</span>
+              <span class="g">4K</span>
+            </div>
+            <div class="actions">
+              <div class="icon-mini play"><cm-icon name="play" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="plus" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="heart" size="16"></cm-icon></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub">2026 · триллер</div>
+      </div>
+
+      <div class="poster-card">
+        <div class="poster" style="--bg-from:#C46B88;">
+          <div class="ph"></div>
+          <div class="gradient"></div>
+          <div class="tag">anime</div>
+          <div class="age">12+</div>
+          <div class="title">Лунная станция</div>
+          <div class="rating"><cm-icon name="star" size="11"></cm-icon> 8.7</div>
+          <div class="hover-ribbon">
+            <div class="top"><span class="g">Аниме</span><span class="g">12 эп.</span></div>
+            <div class="actions">
+              <div class="icon-mini play"><cm-icon name="play" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="plus" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="heart" size="16"></cm-icon></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub">2025 · сериал</div>
+      </div>
+
+      <div class="poster-card">
+        <div class="poster" style="--bg-from:#D8A85A;">
+          <div class="ph"></div>
+          <div class="gradient"></div>
+          <div class="tag">семейное</div>
+          <div class="age">0+</div>
+          <div class="title">Маленький огонёк</div>
+          <div class="rating"><cm-icon name="star" size="11"></cm-icon> 8.1</div>
+          <div class="hover-ribbon">
+            <div class="top"><span class="g">Мульт</span><span class="g">1 ч 22</span></div>
+            <div class="actions">
+              <div class="icon-mini play"><cm-icon name="play" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="plus" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="heart" size="16"></cm-icon></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub">2024 · мульт</div>
+      </div>
+
+      <div class="poster-card">
+        <div class="poster" style="--bg-from:#6E7BA3;">
+          <div class="ph"></div>
+          <div class="gradient"></div>
+          <div class="tag">сай-фай</div>
+          <div class="age">16+</div>
+          <div class="title">Северный сигнал</div>
+          <div class="rating"><cm-icon name="star" size="11"></cm-icon> 7.4</div>
+          <div class="hover-ribbon">
+            <div class="top"><span class="g">Сай-фай</span><span class="g">1 ч 56</span></div>
+            <div class="actions">
+              <div class="icon-mini play"><cm-icon name="play" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="plus" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="heart" size="16"></cm-icon></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub">2026 · сай-фай</div>
+      </div>
+
+      <div class="poster-card">
+        <div class="poster" style="--bg-from:#7BA05B;">
+          <div class="ph"></div>
+          <div class="gradient"></div>
+          <div class="tag">doc</div>
+          <div class="age">12+</div>
+          <div class="title">Тени на воде</div>
+          <div class="rating"><cm-icon name="star" size="11"></cm-icon> 8.9</div>
+          <div class="hover-ribbon">
+            <div class="top"><span class="g">Док.</span><span class="g">58 мин</span></div>
+            <div class="actions">
+              <div class="icon-mini play"><cm-icon name="play" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="plus" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="heart" size="16"></cm-icon></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub">2025 · док.</div>
+      </div>
+
+      <div class="poster-card">
+        <div class="poster" style="--bg-from:#B8864A;">
+          <div class="ph"></div>
+          <div class="gradient"></div>
+          <div class="tag">драма</div>
+          <div class="age">16+</div>
+          <div class="title">Тихие двери</div>
+          <div class="rating"><cm-icon name="star" size="11"></cm-icon> 8.2</div>
+          <div class="hover-ribbon">
+            <div class="top"><span class="g">Драма</span><span class="g">1 ч 44</span></div>
+            <div class="actions">
+              <div class="icon-mini play"><cm-icon name="play" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="plus" size="16"></cm-icon></div>
+              <div class="icon-mini"><cm-icon name="heart" size="16"></cm-icon></div>
+            </div>
+          </div>
+        </div>
+        <div class="sub">2025 · драма</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ Mika floating recommender ============ -->
+<div class="mika-float" id="mikaFloat">
+  <div class="bubble">
+    <span class="close" onclick="document.getElementById('mikaFloat').style.display='none'">
+      <cm-icon name="close" size="14"></cm-icon>
+    </span>
+    <span class="kicker">мика шепчет</span>
+    <p>Видел, вы остановились на 42 минуте. Вернёмся к «Радиомолчанию»?</p>
+    <div class="actions">
+      <button class="mini primary"><cm-icon name="play" size="14"></cm-icon> Продолжить</button>
+      <button class="mini ghost">Позже</button>
+    </div>
+  </div>
+  <div class="mika" data-state="wave" data-size="lg"></div>
+</div>
+
+<footer>
+  <div>© 2026 Mika Watch · сделано тёплыми руками</div>
+  <div class="foot-links">
+    <a href="#">Политика</a>
+    <a href="#">Поддержка</a>
+    <a href="#">Смарт-ТВ</a>
+  </div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Mika floating — rotate state between "wave" and "excited" every 8s
+  const mikaFloatEl = document.querySelector('#mikaFloat .mika');
+  let mikaStates = ['wave', 'excited', 'idle'];
+  let mikaIdx = 0;
+  setInterval(() => {
+    mikaIdx = (mikaIdx + 1) % mikaStates.length;
+    mikaFloatEl && mikaFloatEl.setAttribute('data-state', mikaStates[mikaIdx]);
+  }, 6500);
+</script>
+</body>
+</html>
